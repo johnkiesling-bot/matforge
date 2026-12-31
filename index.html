@@ -1,236 +1,496 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <!-- iOS PWA / Home Screen Native Experience Meta Tags -->
+  <!-- iOS PWA / Safari Add to Home Screen Meta Tags -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="MatForge" />
-  <meta name="theme-color" content="#0A0C10" />
-  <title>MatForge — Wrestling Strength & Speed</title>
-
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', 'Inter', 'system-ui', 'sans-serif'],
-          },
-          colors: {
-            obsidian: '#0A0C10',
-            amberPower: '#F59E0B',
-            cyanFP: '#06B6D4',
-            emeraldATG: '#10B981',
-          }
-        }
-      }
-    }
-  </script>
+  <meta name="theme-color" content="#090B10" />
+  <!-- Inline SVG Apple Touch Icon -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23FF6B2B'/%3E%3Cstop offset='100%25' stop-color='%23C2410C'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='%23090B10'/%3E%3Crect x='14' y='14' width='152' height='152' rx='30' fill='url(%23g)'/%3E%3Cpath d='M44 126h92M56 126l14-46h40l14 46M74 80V58a16 16 0 0 1 32 0v22' fill='none' stroke='%23090B10' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <title>MatForge — Wrestling Strength &amp; Speed</title>
 
   <style>
-    /* iOS 27 Liquid Glass System Styles */
+    /* =====================================================================
+       DESIGN TOKENS & iOS LIQUID GLASS SYSTEM (ZERO EXTERNAL DEPENDENCIES)
+       ===================================================================== */
     :root {
-      --bg-obsidian: #0A0C10;
-      --glass-bg: rgba(20, 25, 36, 0.64);
-      --glass-bg-elevated: rgba(28, 35, 50, 0.78);
-      --glass-border: rgba(255, 255, 255, 0.11);
-      --glass-highlight: rgba(255, 255, 255, 0.08);
+      --bg: #090B10;
+      --bg-elevated: rgba(18, 23, 34, 0.72);
+      --glass: rgba(20, 26, 38, 0.62);
+      --glass-strong: rgba(15, 19, 29, 0.88);
+      --border: rgba(255, 255, 255, 0.11);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --specular: rgba(255, 255, 255, 0.09);
+
+      --text: #F8FAFC;
+      --text-muted: #94A3B8;
+      --text-dim: #64748B;
+
+      --accent: #FF6B2B;       /* Electric Amber / Orange Wrestling Primary */
+      --accent-soft: rgba(255, 107, 43, 0.16);
+      --accent-border: rgba(255, 107, 43, 0.38);
+
+      --cyan: #22D3EE;         /* ATG / Mobility & FP Accent */
+      --cyan-soft: rgba(34, 211, 238, 0.14);
+      --cyan-border: rgba(34, 211, 238, 0.35);
+
+      --emerald: #10B981;      /* Traffic Light Green / Done */
+      --emerald-soft: rgba(16, 185, 129, 0.15);
+      --emerald-border: rgba(16, 185, 129, 0.38);
+
+      --yellow: #F59E0B;
+      --yellow-soft: rgba(245, 158, 11, 0.15);
+      --yellow-border: rgba(245, 158, 11, 0.38);
+
+      --red: #F43F5E;
+      --red-soft: rgba(244, 63, 94, 0.15);
+      --red-border: rgba(244, 63, 94, 0.38);
+
       --safe-top: env(safe-area-inset-top, 12px);
       --safe-bottom: env(safe-area-inset-bottom, 16px);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    * {
-      -webkit-tap-highlight-color: transparent;
+    *, *::before, *::after {
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
     }
 
     html, body {
-      background-color: var(--bg-obsidian);
-      color: #F8FAFC;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
       margin: 0;
       padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
       min-height: 100vh;
-      -webkit-font-smoothing: antialiased;
     }
 
-    /* Ambient Mesh Glow behind Liquid Glass */
+    /* Ambient Mesh Glow */
     .ambient-bg {
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
       background:
-        radial-gradient(circle at 15% 12%, rgba(245, 158, 11, 0.12) 0%, transparent 42%),
-        radial-gradient(circle at 88% 25%, rgba(6, 182, 212, 0.10) 0%, transparent 40%),
-        radial-gradient(circle at 50% 88%, rgba(16, 185, 129, 0.10) 0%, transparent 45%),
-        #0A0C10;
+        radial-gradient(circle at 14% 10%, rgba(255, 107, 43, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 88% 24%, rgba(34, 211, 238, 0.10) 0%, transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.10) 0%, transparent 46%),
+        var(--bg);
     }
 
-    /* App Shell for iPhone Portrait Ergonomics */
+    /* App Container */
     .app-shell {
       position: relative;
       z-index: 1;
-      max-width: 460px;
+      max-width: 480px;
       margin: 0 auto;
       min-height: 100vh;
-      padding-top: calc(var(--safe-top) + 64px);
-      padding-bottom: calc(var(--safe-bottom) + 128px);
+      padding: calc(var(--safe-top) + 68px) 14px calc(var(--safe-bottom) + 150px);
     }
 
-    @media (min-width: 500px) {
+    @media (min-width: 520px) {
       .app-shell {
         border-left: 1px solid rgba(255, 255, 255, 0.06);
         border-right: 1px solid rgba(255, 255, 255, 0.06);
-        box-shadow: 0 0 80px rgba(0, 0, 0, 0.75);
+        box-shadow: 0 0 90px rgba(0, 0, 0, 0.8);
       }
     }
 
-    /* Liquid Glass Cards */
-    .glass-card {
-      background: var(--glass-bg);
-      backdrop-filter: blur(24px) saturate(180%);
-      -webkit-backdrop-filter: blur(24px) saturate(180%);
-      border: 1px solid var(--glass-border);
-      box-shadow:
-        inset 0 1px 0 0 var(--glass-highlight),
-        0 10px 30px -10px rgba(0, 0, 0, 0.55);
-      border-radius: 22px;
-    }
-
-    .glass-pill {
-      background: rgba(255, 255, 255, 0.06);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.10);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    }
-
-    /* Sticky Top Header */
-    .glass-header {
+    /* Sticky Frosted Header */
+    .header {
       position: fixed;
       top: 0;
       left: 50%;
       transform: translateX(-50%);
       width: 100%;
-      max-width: 460px;
+      max-width: 480px;
       z-index: 40;
-      padding-top: var(--safe-top);
-      background: rgba(10, 12, 16, 0.72);
-      backdrop-filter: blur(28px) saturate(190%);
-      -webkit-backdrop-filter: blur(28px) saturate(190%);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    /* Floating iOS Bottom Tab Bar */
-    .glass-tabbar {
-      position: fixed;
-      bottom: max(12px, var(--safe-bottom));
-      left: 50%;
-      transform: translateX(-50%);
-      width: calc(100% - 24px);
-      max-width: 436px;
-      z-index: 45;
-      background: rgba(18, 22, 32, 0.80);
-      backdrop-filter: blur(32px) saturate(200%);
-      -webkit-backdrop-filter: blur(32px) saturate(200%);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.12),
-        0 18px 40px rgba(0, 0, 0, 0.65);
-      border-radius: 28px;
-    }
-
-    /* Floating Timer Pill */
-    .glass-timer-bar {
-      position: fixed;
-      bottom: calc(max(12px, var(--safe-bottom)) + 74px);
-      left: 50%;
-      transform: translateX(-50%);
-      width: calc(100% - 24px);
-      max-width: 436px;
-      z-index: 42;
-      background: rgba(24, 30, 44, 0.88);
-      backdrop-filter: blur(28px) saturate(190%);
-      -webkit-backdrop-filter: blur(28px) saturate(190%);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.12),
-        0 12px 32px rgba(0, 0, 0, 0.6);
-      border-radius: 22px;
-      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    /* iOS Slide-up Sheet */
-    .sheet-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      background: rgba(0, 0, 0, 0.65);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease;
-    }
-    .sheet-backdrop.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
-    .sheet-panel {
-      position: fixed;
-      bottom: 0;
-      left: 50%;
-      transform: translate(-50%, 100%);
-      width: 100%;
-      max-width: 460px;
-      max-height: 90vh;
-      z-index: 65;
-      background: rgba(16, 20, 30, 0.94);
-      backdrop-filter: blur(36px) saturate(200%);
-      -webkit-backdrop-filter: blur(36px) saturate(200%);
-      border-top: 1px solid rgba(255, 255, 255, 0.16);
-      border-left: 1px solid rgba(255, 255, 255, 0.08);
-      border-right: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 28px 28px 0 0;
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      padding: calc(var(--safe-top) + 10px) 16px 10px;
+      background: rgba(9, 11, 16, 0.76);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border-bottom: 1px solid var(--border);
       display: flex;
-      flex-direction: column;
-    }
-    .sheet-panel.open {
-      transform: translate(-50%, 0);
+      align-items: center;
+      justify-content: space-between;
     }
 
-    /* Custom Inputs */
-    .glass-input {
-      background: rgba(10, 12, 18, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      color: #F8FAFC;
-      border-radius: 10px;
-      padding: 6px 8px;
-      font-size: 13px;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #FF6B2B, #C2410C);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 6px 18px rgba(255, 107, 43, 0.32);
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+      line-height: 1.15;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin: 0;
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Glass Cards & Pills */
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(20px) saturate(175%);
+      -webkit-backdrop-filter: blur(20px) saturate(175%);
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 var(--specular), 0 12px 32px -12px rgba(0, 0, 0, 0.6);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+    }
+
+    .pill-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.15s var(--spring), background 0.15s ease, border-color 0.15s ease;
+    }
+    .pill-btn:active { transform: scale(0.95); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #FF6B2B, #EA580C);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #090B10;
+      font-weight: 800;
+    }
+    .btn-cyan {
+      background: var(--cyan-soft);
+      border: 1px solid var(--cyan-border);
+      color: var(--cyan);
+      font-weight: 700;
+    }
+    .btn-emerald {
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald);
+      font-weight: 700;
+    }
+    .btn-red {
+      background: var(--red-soft);
+      border: 1px solid var(--red-border);
+      color: var(--red);
+      font-weight: 700;
+    }
+
+    /* Typography & Layout Utilities */
+    .stack { display: flex; flex-direction: column; gap: 14px; }
+    .stack-sm { display: flex; flex-direction: column; gap: 8px; }
+    .row { display: flex; align-items: center; gap: 8px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .hidden { display: none !important; }
+
+    .label-xs {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .badge-orange { background: var(--accent-soft); color: #FF9466; border-color: var(--accent-border); }
+    .badge-cyan { background: var(--cyan-soft); color: var(--cyan); border-color: var(--cyan-border); }
+    .badge-emerald { background: var(--emerald-soft); color: var(--emerald); border-color: var(--emerald-border); }
+    .badge-yellow { background: var(--yellow-soft); color: #FBBF24; border-color: var(--yellow-border); }
+    .badge-red { background: var(--red-soft); color: #FB7185; border-color: var(--red-border); }
+
+    /* Inputs & Selects */
+    .input {
       width: 100%;
+      background: rgba(8, 10, 15, 0.72);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: inherit;
       outline: none;
       transition: border-color 0.15s ease;
     }
-    .glass-input:focus {
-      border-color: #F59E0B;
-      background: rgba(15, 19, 28, 0.9);
+    .input:focus { border-color: var(--accent); }
+    .input-sm { padding: 6px 6px; font-size: 12px; text-align: center; }
+
+    /* Segmented Controls */
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 4px;
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 16px;
+    }
+    .seg-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      border-radius: 12px;
+      padding: 8px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s var(--spring);
+    }
+    .seg-btn span {
+      display: block;
+      font-size: 10px;
+      font-weight: 500;
+      opacity: 0.78;
+      margin-top: 1px;
+    }
+    .seg-btn.active {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
     }
 
-    /* Custom Range Sliders */
+    /* Block Section Header */
+    .block-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 4px 0;
+    }
+    .block-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+    }
+    .block-sub {
+      font-size: 11px;
+      color: var(--text-dim);
+      font-weight: 600;
+    }
+
+    /* Exercise Set Grid */
+    .set-header {
+      display: grid;
+      grid-template-columns: 24px 1fr 1fr 1fr 34px;
+      gap: 6px;
+      padding: 0 6px;
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+      text-align: center;
+    }
+    .set-row {
+      display: grid;
+      grid-template-columns: 24px 1fr 1fr 1fr 34px;
+      gap: 6px;
+      align-items: center;
+      padding: 6px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .set-row.done {
+      background: rgba(16, 185, 129, 0.11);
+      border-color: rgba(16, 185, 129, 0.34);
+    }
+    .set-num {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-align: center;
+    }
+    .check-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.05);
+      color: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      margin: 0 auto;
+      transition: all 0.18s var(--spring);
+    }
+    .check-btn.checked {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #090B10;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.45);
+    }
+    .kot-note-wrap {
+      grid-column: 1 / -1;
+      padding-top: 2px;
+    }
+
+    /* =====================================================================
+       INLINE 16:9 YOUTUBE VIDEO PLAYER COMPONENT
+       ===================================================================== */
+    .yt-wrap {
+      margin-top: 10px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: #000;
+    }
+    .yt-aspect {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%; /* 16:9 */
+      background: #05070B;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .yt-thumb {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.88;
+      transition: transform 0.3s var(--spring), opacity 0.2s ease;
+    }
+    .yt-aspect:hover .yt-thumb {
+      transform: scale(1.03);
+      opacity: 1;
+    }
+    .yt-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(9,11,16,0.18) 0%, rgba(9,11,16,0.68) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .yt-play-btn {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: rgba(255, 107, 43, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #090B10;
+      transition: transform 0.2s var(--spring);
+    }
+    .yt-aspect:active .yt-play-btn { transform: scale(0.92); }
+    .yt-channel-badge {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      max-width: calc(100% - 20px);
+      background: rgba(9, 11, 16, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #F8FAFC;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .yt-iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .yt-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 11px;
+      background: rgba(14, 18, 28, 0.95);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 11px;
+    }
+    .yt-fallback-link {
+      color: var(--cyan);
+      text-decoration: none;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Filter Pill Rail */
+    .pill-rail {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .pill-rail::-webkit-scrollbar { display: none; }
+
+    /* Range Sliders */
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
       height: 6px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.14);
       outline: none;
     }
     input[type="range"]::-webkit-slider-thumb {
@@ -239,933 +499,825 @@
       width: 22px;
       height: 22px;
       border-radius: 50%;
-      background: #F8FAFC;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+      background: #FFFFFF;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
       cursor: pointer;
     }
 
-    /* Hide Scrollbars on horizontal pill rails */
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    /* Floating Timer Pill & Drawer */
+    .floating-timer-pill {
+      position: fixed;
+      bottom: calc(max(12px, var(--safe-bottom)) + 74px);
+      right: max(14px, calc(50% - 226px));
+      z-index: 42;
+      background: rgba(18, 24, 36, 0.9);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--accent-border);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+      border-radius: 999px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      transition: transform 0.2s var(--spring);
+    }
+    .floating-timer-pill:active { transform: scale(0.94); }
+
+    .timer-drawer {
+      position: fixed;
+      bottom: calc(max(12px, var(--safe-bottom)) + 74px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 456px;
+      z-index: 44;
+      background: rgba(16, 21, 32, 0.94);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 1px solid var(--accent-border);
+      box-shadow: 0 16px 44px rgba(0, 0, 0, 0.75);
+      border-radius: 22px;
+      padding: 14px;
+    }
+
+    /* Fixed Frosted Bottom Tab Bar */
+    .tabbar {
+      position: fixed;
+      bottom: max(10px, var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 456px;
+      z-index: 45;
+      background: rgba(15, 19, 28, 0.84);
+      backdrop-filter: blur(28px) saturate(200%);
+      -webkit-backdrop-filter: blur(28px) saturate(200%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 16px 40px rgba(0, 0, 0, 0.7);
+      border-radius: 26px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      border-radius: 20px;
+      padding: 7px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s var(--spring);
+    }
+    .tab-btn.active {
+      background: rgba(255, 107, 43, 0.16);
+      color: var(--accent);
+    }
+
+    /* Modal / Sheet Backdrop */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: rgba(16, 21, 32, 0.96);
+      border: 1px solid var(--border-strong);
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+    }
 
     /* Toast */
-    .toast-banner {
+    .toast {
       position: fixed;
-      top: calc(var(--safe-top) + 72px);
+      top: calc(var(--safe-top) + 70px);
       left: 50%;
-      transform: translate(-50%, -20px);
-      z-index: 80;
+      transform: translate(-50%, -14px);
+      z-index: 90;
+      background: rgba(18, 24, 36, 0.95);
+      border: 1px solid var(--accent-border);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
       opacity: 0;
       pointer-events: none;
-      transition: all 0.25s ease;
+      transition: all 0.25s var(--spring);
     }
-    .toast-banner.show {
+    .toast.show {
       opacity: 1;
       transform: translate(-50%, 0);
     }
+
+    /* Cue List */
+    .cue-list {
+      margin: 8px 0 0;
+      padding-left: 16px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #CBD5E1;
+    }
+    .cue-list li { margin-bottom: 4px; }
   </style>
 </head>
 <body>
   <div class="ambient-bg"></div>
+  <div id="toast" class="toast">Saved</div>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="toast-banner px-4 py-2.5 rounded-full glass-pill text-xs font-semibold text-white shadow-xl border border-amber-400/30 flex items-center gap-2">
-    <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-    <span id="toastText">Saved</span>
-  </div>
-
-  <!-- Sticky iOS Liquid Glass Header -->
-  <header class="glass-header px-4 py-3 flex items-center justify-between">
-    <div class="flex items-center gap-2.5">
-      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 via-orange-500 to-amber-700 flex items-center justify-center shadow-lg shadow-amber-500/20 border border-white/20">
-        <!-- Minimalist Wrestling/Anvil Emblem SVG -->
-        <svg class="w-5 h-5 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Sticky Header -->
+  <header class="header">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#090B10" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 17h16M6 17l2-7h8l2 7M9 10V6a3 3 0 0 1 6 0v4"/>
         </svg>
       </div>
       <div>
-        <h1 class="text-[16px] font-bold tracking-tight text-white leading-tight">MatForge</h1>
-        <p class="text-[11px] text-slate-400 font-medium leading-tight">Wrestling Strength &amp; Speed</p>
+        <h1 class="brand-title">MatForge</h1>
+        <p class="brand-sub">Wrestling Strength &amp; Speed</p>
       </div>
     </div>
-    <div class="flex items-center gap-2">
-      <span id="syncBadge" class="px-2.5 py-1 rounded-full text-[10px] font-semibold glass-pill text-emerald-400 flex items-center gap-1.5">
-        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-        Ready
-      </span>
-      <button onclick="toggleTimerDrawer()" class="w-9 h-9 rounded-full glass-pill flex items-center justify-center text-amber-400 active:scale-95 transition" aria-label="Toggle Timer">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9 2h6"/>
-        </svg>
+    <div class="header-actions">
+      <button id="autoTimerBtn" class="pill-btn" onclick="toggleAutoTimer()" title="Auto-start rest timer when checking off a set">
+        <span id="autoTimerDot" style="width:7px;height:7px;border-radius:50%;background:var(--emerald);"></span>
+        Auto-Rest
       </button>
     </div>
   </header>
 
   <!-- Main Content Shell -->
-  <main class="app-shell px-3.5">
+  <main class="app-shell">
 
     <!-- ==================== TAB 1: TRAIN ==================== -->
-    <section id="tab-train" class="space-y-4">
+    <section id="tab-train" class="stack">
       <!-- Week & Season Controls -->
-      <div class="glass-card p-3.5 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex-1">
-            <label class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold block mb-1">Training Wave</label>
-            <select id="weekSelect" onchange="setWeek(Number(this.value))" class="glass-input font-semibold text-amber-400 py-2">
-              <option value="1">Week 1: Calibration</option>
-              <option value="2">Week 2: Build</option>
-              <option value="3">Week 3: Peak Intensification</option>
+      <div class="card stack-sm">
+        <div class="row-between" style="align-items:flex-end;">
+          <div style="flex:1;">
+            <label class="label-xs" for="weekSelect">4-Week Progression Wave</label>
+            <select id="weekSelect" class="input" onchange="setWeek(Number(this.value))" style="font-weight:700;color:var(--accent);">
+              <option value="1">Week 1: Calibration (80–82%)</option>
+              <option value="2">Week 2: Build (83–85%)</option>
+              <option value="3">Week 3: Peak + 5s Overcoming Isos</option>
               <option value="4">Week 4: Realization &amp; Deload</option>
             </select>
           </div>
           <div>
-            <label class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold block mb-1">Season Mode</label>
-            <button id="seasonToggleBtn" onclick="toggleSeasonMode()" class="px-3 py-2 rounded-xl text-xs font-bold border transition active:scale-95 whitespace-nowrap">
-              Off-Season Full
-            </button>
+            <label class="label-xs">Season Mode</label>
+            <button id="seasonBtn" class="pill-btn" onclick="toggleSeasonMode()" style="height:36px;border-radius:10px;"></button>
           </div>
         </div>
 
-        <!-- Wave Banner -->
-        <div id="waveBanner" class="rounded-xl px-3 py-2 text-[11px] leading-relaxed border"></div>
+        <div id="waveBanner" style="padding:9px 11px;border-radius:12px;font-size:11.5px;line-height:1.45;border:1px solid var(--border);"></div>
 
-        <!-- Day Selector Segmented Control -->
-        <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-black/40 border border-white/5">
-          <button onclick="setDay(1)" id="dayBtn-1" class="py-2 px-1 rounded-xl text-xs font-bold transition">Day 1<span class="block text-[10px] font-medium opacity-75">Shots &amp; Push</span></button>
-          <button onclick="setDay(2)" id="dayBtn-2" class="py-2 px-1 rounded-xl text-xs font-bold transition">Day 2<span class="block text-[10px] font-medium opacity-75">Sprawl &amp; Lift</span></button>
-          <button onclick="setDay(3)" id="dayBtn-3" class="py-2 px-1 rounded-xl text-xs font-bold transition">Day 3<span class="block text-[10px] font-medium opacity-75">Torque &amp; Armor</span></button>
+        <!-- Day 1 / 2 / 3 Switcher -->
+        <div class="segmented">
+          <button id="dayBtn-1" class="seg-btn" onclick="setDay(1)">Day 1<span>Shots &amp; Push</span></button>
+          <button id="dayBtn-2" class="seg-btn" onclick="setDay(2)">Day 2<span>Sprawl &amp; Lift</span></button>
+          <button id="dayBtn-3" class="seg-btn" onclick="setDay(3)">Day 3<span>Torque &amp; Armor</span></button>
         </div>
       </div>
 
-      <!-- Collapsible 8-Min Universal ATG & Stance Warm-Up -->
-      <div class="glass-card overflow-hidden">
-        <button onclick="toggleWarmup()" class="w-full px-4 py-3.5 flex items-center justify-between text-left">
-          <div class="flex items-center gap-2.5">
-            <span class="w-7 h-7 rounded-lg bg-emerald-500/20 border border-emerald-400/30 text-emerald-400 flex items-center justify-center text-xs font-bold">8m</span>
+      <!-- Collapsible 8-Min Universal Warm-Up Card -->
+      <div class="card" style="padding:0;overflow:hidden;">
+        <button onclick="toggleWarmup()" style="width:100%;background:transparent;border:none;color:var(--text);padding:14px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;text-align:left;">
+          <div class="row">
+            <span class="badge badge-cyan" style="padding:5px 8px;font-size:11px;">0–8m</span>
             <div>
-              <h2 class="text-sm font-bold text-white">Universal ATG &amp; Stance Warm-Up</h2>
-              <p class="text-[11px] text-slate-400">Blood flow, patellar tendon prep &amp; elastic stiffness</p>
+              <div style="font-size:14px;font-weight:800;">Universal ATG &amp; Stance Warm-Up</div>
+              <div style="font-size:11px;color:var(--text-muted);">Backward Sled Drag + Stiff Ankle Pogo Hops</div>
             </div>
           </div>
-          <svg id="warmupChevron" class="w-4 h-4 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg>
+          <span id="warmupChevron" style="color:var(--text-muted);font-size:14px;transition:transform 0.2s;">▾</span>
         </button>
-        <div id="warmupBody" class="px-4 pb-4 space-y-2.5 border-t border-white/5 pt-3 hidden">
-          <div class="flex items-center justify-between gap-2 bg-black/30 p-2.5 rounded-xl border border-white/5">
-            <label class="flex items-center gap-2.5 text-xs text-slate-200 cursor-pointer flex-1">
-              <input type="checkbox" id="wu-sled" onchange="toggleWarmupCheck('sled', this.checked)" class="w-4 h-4 accent-emerald-500 rounded" />
-              <span><strong>4 min</strong> Backward Sled Drag</span>
-            </label>
-            <input type="text" id="wu-sled-load" oninput="setWarmupSledLoad(this.value)" placeholder="lbs" class="glass-input !w-16 text-center text-xs" />
-            <button onclick="startPresetTimer(240, '4:00 Backward Sled')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 text-[11px] font-bold border border-emerald-500/30 active:scale-95">4:00</button>
-          </div>
-          <div class="flex items-center justify-between gap-2 bg-black/30 p-2.5 rounded-xl border border-white/5">
-            <label class="flex items-center gap-2.5 text-xs text-slate-200 cursor-pointer flex-1">
-              <input type="checkbox" id="wu-lateral" onchange="toggleWarmupCheck('lateral', this.checked)" class="w-4 h-4 accent-emerald-500 rounded" />
-              <span><strong>1 min/side</strong> Lateral Sled Drag</span>
-            </label>
-            <button onclick="startPresetTimer(60, '1:00 Lateral Sled')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 text-[11px] font-bold border border-emerald-500/30 active:scale-95">1:00</button>
-          </div>
-          <div class="flex items-center justify-between gap-2 bg-black/30 p-2.5 rounded-xl border border-white/5">
-            <label class="flex items-center gap-2.5 text-xs text-slate-200 cursor-pointer flex-1">
-              <input type="checkbox" id="wu-pogos" onchange="toggleWarmupCheck('pogos', this.checked)" class="w-4 h-4 accent-emerald-500 rounded" />
-              <span><strong>2 x 15</strong> Stiff Ankle Pogo Hops</span>
-            </label>
-          </div>
-          <div class="flex items-center justify-between gap-2 bg-black/30 p-2.5 rounded-xl border border-white/5">
-            <label class="flex items-center gap-2.5 text-xs text-slate-200 cursor-pointer flex-1">
-              <input type="checkbox" id="wu-thoracic" onchange="toggleWarmupCheck('thoracic', this.checked)" class="w-4 h-4 accent-emerald-500 rounded" />
-              <span><strong>1 x 10</strong> Thoracic Rotations &amp; Hip Switches</span>
-            </label>
+
+        <div id="warmupBody" class="hidden" style="padding:0 14px 14px;border-top:1px solid var(--border);">
+          <div class="stack-sm" style="margin-top:10px;">
+            <!-- Warmup 1: Backward Sled -->
+            <div style="background:rgba(0,0,0,0.3);border:1px solid var(--border);border-radius:14px;padding:10px;">
+              <div class="row-between">
+                <label class="row" style="font-size:12.5px;font-weight:700;cursor:pointer;flex:1;">
+                  <input type="checkbox" id="wu-sled" onchange="setWarmupField('sled', this.checked)" style="width:18px;height:18px;accent-color:var(--emerald);" />
+                  <span>Backward Sled Drag (4m + 1m/side)</span>
+                </label>
+                <button class="pill-btn btn-cyan" style="padding:5px 9px;font-size:11px;" onclick="toggleInlineVideo('wu-vid-1', 'BZG1BBHKPMo', 'Mark Bell - Super Training Gym (ft. Kneesovertoesguy)')">▶ Demo</button>
+              </div>
+              <div class="row" style="margin-top:8px;">
+                <input type="text" id="wu-sled-load" class="input input-sm" style="width:90px;" placeholder="Sled lbs" oninput="setWarmupField('sledLoad', this.value)" />
+                <button class="pill-btn btn-emerald" style="padding:5px 10px;font-size:11px;" onclick="startPresetTimer(240, '4:00 Backward Sled')">4:00 Timer</button>
+              </div>
+              <div id="wu-vid-1" class="hidden"></div>
+            </div>
+
+            <!-- Warmup 2: Pogo Hops -->
+            <div style="background:rgba(0,0,0,0.3);border:1px solid var(--border);border-radius:14px;padding:10px;">
+              <div class="row-between">
+                <label class="row" style="font-size:12.5px;font-weight:700;cursor:pointer;flex:1;">
+                  <input type="checkbox" id="wu-pogos" onchange="setWarmupField('pogos', this.checked)" style="width:18px;height:18px;accent-color:var(--emerald);" />
+                  <span>Stiff Ankle Pogo Hops (2 × 15)</span>
+                </label>
+                <button class="pill-btn btn-cyan" style="padding:5px 9px;font-size:11px;" onclick="toggleInlineVideo('wu-vid-2', 'j0nl5dWuqN4', 'Runna')">▶ Demo</button>
+              </div>
+              <div id="wu-vid-2" class="hidden"></div>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- Dynamic Workout Exercise Cards Container -->
-      <div id="workoutExercises" class="space-y-3.5"></div>
+      <!-- Dynamic Exercise Blocks Container -->
+      <div id="workoutBlocks" class="stack"></div>
 
       <!-- Session Readiness & Tendon Traffic Light Card -->
-      <div class="glass-card p-4 space-y-4">
-        <div class="flex items-center justify-between">
+      <div class="card stack-sm">
+        <div class="row-between">
           <div>
-            <h3 class="text-sm font-bold text-white">Readiness &amp; Tendon Traffic Light</h3>
-            <p id="tendonSubtitle" class="text-[11px] text-slate-400">Day 1 Focus: Patellar Tendon &amp; CNS</p>
+            <div style="font-size:14px;font-weight:800;">Readiness &amp; Tendon Traffic Light</div>
+            <div id="tendonSubtitle" style="font-size:11px;color:var(--text-muted);">Day 1 Focus: Patellar Tendon</div>
           </div>
-          <span id="trafficBadge" class="px-3 py-1 rounded-full text-[11px] font-bold border">GREEN • GO</span>
+          <span id="trafficBadge" class="badge badge-emerald">GREEN • PROGRESS</span>
         </div>
 
-        <div class="space-y-3">
-          <div>
-            <div class="flex justify-between text-xs mb-1.5">
-              <span class="text-slate-300 font-medium">CNS Readiness (1–10)</span>
-              <span id="cnsVal" class="font-bold text-amber-400">8 / 10</span>
-            </div>
-            <input type="range" id="cnsSlider" min="1" max="10" value="8" oninput="updateReadiness()" />
+        <div style="margin-top:4px;">
+          <div class="row-between" style="font-size:12px;margin-bottom:6px;">
+            <span style="color:#CBD5E1;font-weight:600;">CNS Readiness (1–10)</span>
+            <strong id="cnsVal" style="color:var(--accent);">8 / 10</strong>
           </div>
-
-          <div>
-            <div class="flex justify-between text-xs mb-1.5">
-              <span id="tendonLabel" class="text-slate-300 font-medium">Patellar Tendon Soreness (0–10)</span>
-              <span id="tendonVal" class="font-bold text-emerald-400">2 / 10</span>
-            </div>
-            <input type="range" id="tendonSlider" min="0" max="10" value="2" oninput="updateReadiness()" />
-          </div>
+          <input type="range" id="cnsSlider" min="1" max="10" value="8" oninput="updateReadiness()" />
         </div>
 
-        <div id="trafficGuidance" class="p-3 rounded-xl text-xs leading-relaxed border"></div>
+        <div style="margin-top:4px;">
+          <div class="row-between" style="font-size:12px;margin-bottom:6px;">
+            <span id="tendonLabel" style="color:#CBD5E1;font-weight:600;">Patellar Tendon Soreness (0–10)</span>
+            <strong id="tendonVal" style="color:var(--emerald);">2 / 10</strong>
+          </div>
+          <input type="range" id="tendonSlider" min="0" max="10" value="2" oninput="updateReadiness()" />
+        </div>
+
+        <div id="trafficGuidance" style="padding:10px 12px;border-radius:12px;font-size:12px;line-height:1.45;border:1px solid var(--emerald-border);background:var(--emerald-soft);color:#D1FAE5;"></div>
       </div>
     </section>
 
-    <!-- ==================== TAB 2: TECHNIQUES ==================== -->
-    <section id="tab-techniques" class="space-y-3.5 hidden">
-      <div class="glass-card p-3.5 space-y-3">
-        <div class="relative">
-          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-          <input type="text" id="techSearch" oninput="renderTechniques()" placeholder="Search exercises, cues, or wrestling transfer..." class="glass-input !pl-9 py-2.5 text-sm" />
-        </div>
-        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="techCategoryPills">
-          <!-- Pills injected via JS -->
-        </div>
+    <!-- ==================== TAB 2: TECHNIQUES (ALL 21 VIDEOS) ==================== -->
+    <section id="tab-techniques" class="stack hidden">
+      <div class="card stack-sm">
+        <input type="text" id="techSearch" class="input" placeholder="Search all 21 exercises, cues, or transfer..." oninput="renderTechniques()" />
+        <div id="techPills" class="pill-rail"></div>
       </div>
-      <div id="techniquesList" class="space-y-2.5"></div>
+      <div id="techList" class="stack"></div>
     </section>
 
     <!-- ==================== TAB 3: BENCHMARKS ==================== -->
-    <section id="tab-benchmarks" class="space-y-4 hidden">
-      <div class="glass-card p-4 space-y-3">
-        <div class="flex items-center justify-between">
+    <section id="tab-benchmarks" class="stack hidden">
+      <div class="card stack-sm">
+        <div class="row-between">
           <div>
-            <h2 class="text-base font-bold text-white">4-Week Realization Scorecard</h2>
-            <p class="text-[11px] text-slate-400">Week 1 Baseline vs. Week 4 Deload Re-Test</p>
+            <div style="font-size:15px;font-weight:800;">4-Week Realization Scorecard</div>
+            <div style="font-size:11px;color:var(--text-muted);">Week 1 Baseline vs. Week 4 Deload Re-Test</div>
           </div>
-          <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">Auto-Delta</span>
+          <span class="badge badge-orange">Auto-Delta</span>
         </div>
-        <div id="benchmarksTable" class="space-y-2.5"></div>
+        <div id="benchmarksList" class="stack-sm" style="margin-top:4px;"></div>
       </div>
 
-      <!-- Weekly Completion & Tendon Health Summary -->
-      <div class="glass-card p-4 space-y-3.5">
-        <h3 class="text-sm font-bold text-white">Program Adherence &amp; Tendon History</h3>
-        <div id="adherenceBars" class="space-y-2.5"></div>
-        <div class="pt-2 border-t border-white/10">
-          <p class="text-[11px] text-slate-400 mb-2 font-medium">Logged Tendon Traffic Light Checks</p>
-          <div id="tendonHistoryGrid" class="grid grid-cols-4 gap-2"></div>
-        </div>
-      </div>
-
-      <!-- JSON Data Ownership -->
-      <div class="glass-card p-4 space-y-3">
-        <h3 class="text-sm font-bold text-white">Data Backup &amp; Portability</h3>
-        <p class="text-xs text-slate-400 leading-relaxed">Export your complete 4-week workout logs, readiness checks, and benchmark scorecard as JSON, or import a previous backup.</p>
-        <div class="grid grid-cols-2 gap-2.5">
-          <button onclick="exportDataJSON()" class="py-2.5 px-3 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold active:scale-95 transition">Export JSON</button>
-          <button onclick="openImportModal()" class="py-2.5 px-3 rounded-xl glass-pill text-slate-200 text-xs font-bold active:scale-95 transition">Import JSON</button>
-        </div>
+      <div class="card stack-sm">
+        <div style="font-size:14px;font-weight:800;">Tendon Traffic Light History</div>
+        <div style="font-size:11px;color:var(--text-muted);">Logged soreness across Weeks 1–4 (Green 0–3 • Yellow 4 • Red 5+)</div>
+        <div id="tendonHistoryGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px;"></div>
       </div>
     </section>
 
-    <!-- ==================== TAB 4: iOS SETUP ==================== -->
-    <section id="tab-ios" class="space-y-4 hidden">
-      <div class="glass-card p-4 space-y-4">
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20">
-            <svg class="w-6 h-6 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 18h.01"/></svg>
-          </div>
-          <div>
-            <h2 class="text-base font-bold text-white">Install on iPhone (iOS 27)</h2>
-            <p class="text-xs text-slate-400">Runs full-screen like a native app via Safari</p>
-          </div>
+    <!-- ==================== TAB 4: SETUP ==================== -->
+    <section id="tab-setup" class="stack hidden">
+      <!-- Data Backup -->
+      <div class="card stack-sm">
+        <div style="font-size:15px;font-weight:800;">Data Backup &amp; Portability</div>
+        <div style="font-size:12px;color:var(--text-muted);line-height:1.45;">All logs are saved automatically in your iPhone's local storage. Export a JSON backup before clearing Safari data or switching phones.</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;">
+          <button class="pill-btn btn-primary" style="border-radius:12px;padding:10px;" onclick="exportJSON()">Export JSON</button>
+          <button class="pill-btn" style="border-radius:12px;padding:10px;" onclick="openImportModal()">Import JSON</button>
         </div>
-
-        <div class="space-y-2.5">
-          <div class="p-3 rounded-2xl bg-black/35 border border-white/10 flex gap-3 items-start">
-            <span class="w-6 h-6 rounded-full bg-amber-500 text-slate-950 font-black text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
-            <div class="text-xs text-slate-300 leading-relaxed">
-              <strong class="text-white block mb-0.5">Open in Safari</strong>
-              Launch this file or URL in Apple Safari on your iPhone (Chrome/in-app browsers do not support Home Screen installation).
-            </div>
-          </div>
-          <div class="p-3 rounded-2xl bg-black/35 border border-white/10 flex gap-3 items-start">
-            <span class="w-6 h-6 rounded-full bg-cyan-500 text-slate-950 font-black text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
-            <div class="text-xs text-slate-300 leading-relaxed">
-              <strong class="text-white block mb-0.5">Tap the Share Button</strong>
-              Tap the <span class="text-cyan-400 font-semibold">Share icon</span> (square with an upward arrow) in Safari's bottom Liquid Glass toolbar.
-            </div>
-          </div>
-          <div class="p-3 rounded-2xl bg-black/35 border border-white/10 flex gap-3 items-start">
-            <span class="w-6 h-6 rounded-full bg-emerald-500 text-slate-950 font-black text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
-            <div class="text-xs text-slate-300 leading-relaxed">
-              <strong class="text-white block mb-0.5">Add to Home Screen</strong>
-              Scroll down, tap <span class="text-emerald-400 font-semibold">"Add to Home Screen"</span>, confirm the name <em>MatForge</em>, and tap <strong>Add</strong>.
-            </div>
-          </div>
-        </div>
+        <button class="pill-btn btn-red" style="border-radius:12px;padding:10px;width:100%;" onclick="openResetModal()">Reset All Logged Data</button>
       </div>
 
-      <!-- 4-Week Progression Matrix -->
-      <div class="glass-card p-4 space-y-3">
-        <h3 class="text-sm font-bold text-white">4-Week Progression Matrix</h3>
-        <div class="space-y-2 text-xs">
-          <div class="p-2.5 rounded-xl bg-black/30 border border-white/5">
-            <span class="text-amber-400 font-bold">Week 1 — Calibration:</span> 4x3 @ 80–82% (2 RIR). Establish baseline sled loads, bar speed, and KOT depths.
-          </div>
-          <div class="p-2.5 rounded-xl bg-black/30 border border-white/5">
-            <span class="text-cyan-400 font-bold">Week 2 — Build:</span> 4x3 @ 83–85% (1–2 RIR). Progress load 2.5–5% or lower front-foot elevation on ATG Split Squats.
-          </div>
-          <div class="p-2.5 rounded-xl bg-black/30 border border-amber-500/30">
-            <span class="text-amber-400 font-bold">Week 3 — Peak Intensification:</span> 4x3 @ 85–87% (1 RIR). Add <strong>5s Overcoming Isometrics</strong> into pins before Day 1 &amp; Day 2 contrast pairings.
-          </div>
-          <div class="p-2.5 rounded-xl bg-black/30 border border-emerald-500/30">
-            <span class="text-emerald-400 font-bold">Week 4 — Realization &amp; Deload:</span> Cut lifting volume ~40% (2–3 crisp sets @ 75–80%) and re-test Week 4 Benchmarks.
-          </div>
+      <!-- GitHub Pages -> iPhone Safari Checklist -->
+      <div class="card stack-sm">
+        <div style="font-size:15px;font-weight:800;">Install on iPhone (GitHub Pages → Safari)</div>
+        <div class="stack-sm" style="font-size:12px;color:#CBD5E1;line-height:1.5;">
+          <div style="padding:9px 11px;border-radius:12px;background:rgba(0,0,0,0.32);border:1px solid var(--border);"><strong style="color:var(--accent);">1. Save as index.html:</strong> Download this file and rename it to <code>index.html</code>.</div>
+          <div style="padding:9px 11px;border-radius:12px;background:rgba(0,0,0,0.32);border:1px solid var(--border);"><strong style="color:var(--cyan);">2. Upload to GitHub:</strong> Create a public repo (e.g. <code>matforge</code>), upload <code>index.html</code>, and enable <strong>Settings → Pages → Branch: main</strong>.</div>
+          <div style="padding:9px 11px;border-radius:12px;background:rgba(0,0,0,0.32);border:1px solid var(--border);"><strong style="color:var(--emerald);">3. Add to Home Screen:</strong> Open your live <code>github.io</code> link in <strong>Safari</strong> → tap <strong>Share</strong> → <strong>Add to Home Screen</strong>.</div>
         </div>
       </div>
 
       <!-- Auto-Regulation Rules -->
-      <div class="glass-card p-4 space-y-2.5">
-        <h3 class="text-sm font-bold text-white">Auto-Regulation Rules</h3>
-        <ul class="space-y-2 text-xs text-slate-300 leading-relaxed">
-          <li class="flex gap-2"><span class="text-amber-400 font-bold">•</span><span><strong>3–4% Speed Auto-Cutoff:</strong> End sled drives or sprawl bursts early if output drops &gt;3–4% or ground contacts sound heavy.</span></li>
-          <li class="flex gap-2"><span class="text-cyan-400 font-bold">•</span><span><strong>0.45 m/s Velocity Rule:</strong> Only add 2.5–5% to Zercher or Trap Bar triples if all sets stay crisp above 0.45 m/s (or target RIR).</span></li>
-          <li class="flex gap-2"><span class="text-emerald-400 font-bold">•</span><span><strong>Tendon Traffic Light:</strong> 0–3/10 morning stiffness = Green (progress). 4/10 = Yellow (hold load). 5+/10 = Red (elevate front foot, shorten ROM, or trim 1 set).</span></li>
+      <div class="card stack-sm">
+        <div style="font-size:15px;font-weight:800;">Program Auto-Regulation Rules</div>
+        <ul class="cue-list" style="margin-top:2px;">
+          <li><strong style="color:var(--accent);">3–4% Speed Auto-Cutoff:</strong> End sled drives or sprawl bursts early if timed output drops &gt;3–4% or ground contacts sound heavy.</li>
+          <li><strong style="color:var(--cyan);">0.45 m/s Barbell Rule:</strong> Add 2.5–5% next week only if all Zercher or Trap Bar triples stay crisp above 0.45 m/s (or target RIR).</li>
+          <li><strong style="color:var(--emerald);">KOT Tendon Traffic Light:</strong> 0–3/10 morning stiffness = Green (progress). 4/10 = Yellow (hold load). 5+/10 = Red (elevate front foot, shorten ROM, or cut 1 set).</li>
+          <li><strong style="color:#FBBF24;">Week 3 Overcoming Isos:</strong> Drive maximally into immovable rack pins for 5s (ramp 1s → max 4s), rest 60s, then execute explosive contrast reps.</li>
         </ul>
       </div>
     </section>
 
   </main>
 
-  <!-- ==================== FLOATING WORKOUT TIMER DRAWER ==================== -->
-  <div id="timerDrawer" class="glass-timer-bar p-3.5 hidden">
-    <div class="flex items-center justify-between mb-2.5">
+  <!-- Floating Timer Pill -->
+  <button id="timerPill" class="floating-timer-pill" onclick="toggleTimerDrawer()">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9 2h6"/></svg>
+    <span id="timerPillText">01:30</span>
+  </button>
+
+  <!-- Audio-Cued Timer Drawer -->
+  <div id="timerDrawer" class="timer-drawer hidden">
+    <div class="row-between" style="margin-bottom:10px;">
       <div>
-        <span id="timerLabel" class="text-[10px] uppercase tracking-wider font-bold text-amber-400 block">Rest &amp; Iso Timer</span>
-        <div class="flex items-baseline gap-2">
-          <span id="timerDisplay" class="text-2xl font-black tracking-tight text-white tabular-nums">01:30</span>
-          <span id="timerStatus" class="text-[11px] font-semibold text-slate-400">Ready</span>
+        <div id="timerLabel" style="font-size:10px;text-transform:uppercase;letter-spacing:0.06em;font-weight:800;color:var(--accent);">Rest &amp; Iso Timer</div>
+        <div class="row" style="align-items:baseline;">
+          <span id="timerDisplay" style="font-size:26px;font-weight:900;font-variant-numeric:tabular-nums;">01:30</span>
+          <span id="timerStatus" style="font-size:11px;color:var(--text-muted);font-weight:600;">Ready</span>
         </div>
       </div>
-      <div class="flex items-center gap-1.5">
-        <button onclick="toggleTimerPlay()" id="timerPlayBtn" class="px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold active:scale-95 transition">Start</button>
-        <button onclick="resetTimer()" class="p-2 rounded-xl glass-pill text-slate-300 text-xs font-bold active:scale-95">Reset</button>
-        <button onclick="toggleTimerDrawer()" class="p-2 rounded-xl glass-pill text-slate-400 active:scale-95" aria-label="Close Timer">✕</button>
+      <div class="row">
+        <button id="timerPlayBtn" class="pill-btn btn-primary" onclick="toggleTimerPlay()">Start</button>
+        <button class="pill-btn" onclick="resetTimer()">Reset</button>
+        <button class="pill-btn" style="padding:7px 10px;" onclick="toggleTimerDrawer()">✕</button>
       </div>
     </div>
-    <div class="flex gap-1.5 overflow-x-auto no-scrollbar pt-1">
-      <button onclick="startOvercomingIso()" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[11px] font-bold whitespace-nowrap active:scale-95">⚡ 5s Iso (3-2-1)</button>
-      <button onclick="startPresetTimer(15, '15s Neck Iso')" class="px-2.5 py-1.5 rounded-lg glass-pill text-slate-200 text-[11px] font-semibold whitespace-nowrap active:scale-95">15s Neck</button>
-      <button onclick="startPresetTimer(25, '25s Copenhagen')" class="px-2.5 py-1.5 rounded-lg glass-pill text-slate-200 text-[11px] font-semibold whitespace-nowrap active:scale-95">25s Plank</button>
-      <button onclick="startPresetTimer(60, '60s Contrast')" class="px-2.5 py-1.5 rounded-lg glass-pill text-slate-200 text-[11px] font-semibold whitespace-nowrap active:scale-95">60s</button>
-      <button onclick="startPresetTimer(90, '90s Rest')" class="px-2.5 py-1.5 rounded-lg glass-pill text-slate-200 text-[11px] font-semibold whitespace-nowrap active:scale-95">90s</button>
-      <button onclick="startPresetTimer(120, '2:00 Rest')" class="px-2.5 py-1.5 rounded-lg glass-pill text-slate-200 text-[11px] font-semibold whitespace-nowrap active:scale-95">2:00</button>
-      <button onclick="startPresetTimer(150, '2:30 Rest')" class="px-2.5 py-1.5 rounded-lg glass-pill text-slate-200 text-[11px] font-semibold whitespace-nowrap active:scale-95">2:30</button>
-      <button onclick="startPresetTimer(180, '3:00 Rest')" class="px-2.5 py-1.5 rounded-lg glass-pill text-slate-200 text-[11px] font-semibold whitespace-nowrap active:scale-95">3:00</button>
-      <button onclick="startPresetTimer(240, '4:00 Sled Drag')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold whitespace-nowrap active:scale-95">4:00 Sled</button>
+    <div class="pill-rail">
+      <button class="pill-btn btn-primary" style="font-size:11px;padding:6px 10px;" onclick="startOvercomingIso()">⚡ 5s Iso (3-2-1)</button>
+      <button class="pill-btn" style="font-size:11px;padding:6px 10px;" onclick="startPresetTimer(15, '15s Neck Iso')">15s Neck</button>
+      <button class="pill-btn" style="font-size:11px;padding:6px 10px;" onclick="startPresetTimer(25, '25s Copenhagen')">25s Plank</button>
+      <button class="pill-btn" style="font-size:11px;padding:6px 10px;" onclick="startPresetTimer(60, '60s Contrast')">60s</button>
+      <button class="pill-btn" style="font-size:11px;padding:6px 10px;" onclick="startPresetTimer(90, '90s Rest')">90s</button>
+      <button class="pill-btn" style="font-size:11px;padding:6px 10px;" onclick="startPresetTimer(120, '2:00 Rest')">2:00</button>
+      <button class="pill-btn" style="font-size:11px;padding:6px 10px;" onclick="startPresetTimer(150, '2:30 Rest')">2:30</button>
+      <button class="pill-btn" style="font-size:11px;padding:6px 10px;" onclick="startPresetTimer(180, '3:00 Rest')">3:00</button>
+      <button class="pill-btn btn-emerald" style="font-size:11px;padding:6px 10px;" onclick="startPresetTimer(240, '4:00 Backward Sled')">4:00 Sled</button>
     </div>
   </div>
 
-  <!-- ==================== FLOATING iOS BOTTOM TAB BAR ==================== -->
-  <nav class="glass-tabbar px-2 py-2 grid grid-cols-4 gap-1">
-    <button onclick="switchTab('train')" id="nav-train" class="flex flex-col items-center justify-center py-1.5 rounded-2xl transition">
-      <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11M6.5 17.5h11M3 10v4M21 10v4M6 8v8M18 8v8"/></svg>
-      <span class="text-[10px] font-semibold">Train</span>
+  <!-- Fixed Frosted Bottom Tab Bar -->
+  <nav class="tabbar">
+    <button id="nav-train" class="tab-btn active" onclick="switchTab('train')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11M6.5 17.5h11M3 10v4M21 10v4M6 8v8M18 8v8"/></svg>
+      Train
     </button>
-    <button onclick="switchTab('techniques')" id="nav-techniques" class="flex flex-col items-center justify-center py-1.5 rounded-2xl transition">
-      <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-      <span class="text-[10px] font-semibold">Techniques</span>
+    <button id="nav-techniques" class="tab-btn" onclick="switchTab('techniques')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+      Techniques
     </button>
-    <button onclick="switchTab('benchmarks')" id="nav-benchmarks" class="flex flex-col items-center justify-center py-1.5 rounded-2xl transition">
-      <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
-      <span class="text-[10px] font-semibold">Benchmarks</span>
+    <button id="nav-benchmarks" class="tab-btn" onclick="switchTab('benchmarks')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+      Benchmarks
     </button>
-    <button onclick="switchTab('ios')" id="nav-ios" class="flex flex-col items-center justify-center py-1.5 rounded-2xl transition">
-      <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 18h.01"/></svg>
-      <span class="text-[10px] font-semibold">iOS Setup</span>
+    <button id="nav-setup" class="tab-btn" onclick="switchTab('setup')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Setup
     </button>
   </nav>
 
-  <!-- ==================== iOS SLIDE-UP TECHNIQUE DETAIL SHEET ==================== -->
-  <div id="sheetBackdrop" class="sheet-backdrop" onclick="closeSheet()"></div>
-  <div id="techSheet" class="sheet-panel">
-    <div class="w-10 h-1.5 rounded-full bg-white/20 mx-auto mt-3 mb-2 shrink-0"></div>
-    <div id="sheetContent" class="overflow-y-auto px-5 pb-8 space-y-4"></div>
-  </div>
-
-  <!-- ==================== IMPORT JSON MODAL ==================== -->
-  <div id="importModal" class="sheet-backdrop flex items-center justify-center p-4">
-    <div class="glass-card p-5 w-full max-w-sm space-y-3 bg-slate-900/95">
-      <h3 class="text-base font-bold text-white">Import MatForge Backup</h3>
-      <p class="text-xs text-slate-400">Paste your exported JSON backup below to restore your logs.</p>
-      <textarea id="importJsonInput" rows="5" class="glass-input text-xs font-mono" placeholder='{"week":1,...}'></textarea>
-      <div class="flex gap-2 justify-end">
-        <button onclick="closeImportModal()" class="px-3.5 py-2 rounded-xl glass-pill text-xs font-semibold text-slate-300">Cancel</button>
-        <button onclick="confirmImportJSON()" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold">Restore</button>
+  <!-- Import JSON Modal -->
+  <div id="importModal" class="modal-backdrop hidden">
+    <div class="modal-card stack-sm">
+      <div style="font-size:15px;font-weight:800;">Import MatForge Backup</div>
+      <div style="font-size:12px;color:var(--text-muted);">Paste your exported JSON backup below to restore your workout logs and benchmarks.</div>
+      <textarea id="importInput" class="input" rows="5" placeholder='{"week":1,...}' style="font-family:monospace;font-size:11px;"></textarea>
+      <div class="row" style="justify-content:flex-end;">
+        <button class="pill-btn" onclick="closeImportModal()">Cancel</button>
+        <button class="pill-btn btn-primary" onclick="confirmImportJSON()">Restore</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== APPLICATION LOGIC & FIREBASE SYNC ==================== -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+  <!-- Reset Confirmation Modal (No browser confirm()) -->
+  <div id="resetModal" class="modal-backdrop hidden">
+    <div class="modal-card stack-sm">
+      <div style="font-size:15px;font-weight:800;color:var(--red);">Reset All Logged Data?</div>
+      <div style="font-size:12px;color:var(--text-muted);line-height:1.45;">This will erase all logged sets, readiness checks, and benchmarks stored on this device. Consider exporting a JSON backup first.</div>
+      <div class="row" style="justify-content:flex-end;margin-top:4px;">
+        <button class="pill-btn" onclick="closeResetModal()">Cancel</button>
+        <button class="pill-btn btn-red" onclick="confirmResetData()">Yes, Reset Everything</button>
+      </div>
+    </div>
+  </div>
 
-    // =========================================================================
-    // 1. EXERCISE TECHNIQUE LIBRARY (16 MOVEMENTS WITH CUSTOM SVG DIAGRAMS)
-    // =========================================================================
-    const EXERCISES = {
-      backward_sled: {
-        id: 'backward_sled',
-        name: 'Backward Sled Drag',
-        category: 'ATG',
-        badge: 'ATG / KOT',
-        color: 'emerald',
-        svgType: 'sled_back',
-        cues: [
-          'Strap into a waist belt or hold straps tight; lean slightly back with an upright torso.',
-          'Extend the front knee completely before stepping backward, pushing through the ball of the foot.',
-          'Maintain a continuous, rhythmic pace for 4 minutes to flood the patellar tendon with blood.'
-        ],
-        transfer: 'Zero-eccentric knee priming that eliminates morning joint stiffness before heavy penetration shots and deep scrambles.',
-        faults: 'Short, choppy steps without full knee extension. Fix: Lock out each quad cleanly on every stride.',
-        scaling: {
-          regression: 'Lighten sled to 25% BW or walk backward on a dead treadmill.',
-          progression: 'Load to 75–100% BW while keeping smooth 4-minute continuous output.'
-        }
+  <script>
+    /* =====================================================================
+       1. ALL 21 VERIFIED EXERCISES WITH EXACT YOUTUBE VIDEO IDs
+       ===================================================================== */
+    const EXERCISES = [
+      // WARM-UP (0-8 Min)
+      {
+        id: 'backward_sled', day: 'Warm-Up', block: 0,
+        name: 'Backward Sled Drag (ATG Knee Warm-Up)',
+        videoId: 'BZG1BBHKPMo', channel: 'Mark Bell - Super Training Gym (ft. Kneesovertoesguy)',
+        category: 'ATG / KOT',
+        prescription: '4 min continuous moderate burn + 1 min lateral each way',
+        cues: 'Drive toes into turf, full knee extension each step, upright torso, zero knee pain.',
+        transfer: 'Zero-eccentric blood flow to the patellar tendon before explosive shots and deep scrambles.',
+        faults: 'Short choppy steps without locking the quad. Fix: Extend front knee fully on every stride.',
+        scaling: 'Scale sled load to 25–75% BW or use a dead treadmill if no turf is available.'
       },
-      heavy_sled: {
-        id: 'heavy_sled',
-        name: 'Heavy Sled Drive',
-        category: 'Speed',
-        badge: 'Speed & Wrestling',
-        color: 'amber',
-        svgType: 'sled_drive',
-        cues: [
-          'Load prowler to 60–75% BW; grip low handles to establish a 45° shin and torso angle.',
-          'Drive violently through the turf off the trail big toe, projecting force horizontally.',
-          'Keep head neutral and ribs braced—do not pop straight up on step one.'
-        ],
-        transfer: 'Directly mimics the horizontal hip projection and low level-change drive required to blast through a double-leg or high-crotch entry.',
-        faults: 'Hips rising early or knees collapsing inward. Fix: Stay low under an imaginary ceiling for the first 5 yards.',
-        scaling: {
-          regression: 'Use 45–50% BW load for crisp 10-yard mechanics.',
-          progression: 'Pair with 2x10 yd unresisted penetration shot bursts for PAP contrast.'
-        }
+      {
+        id: 'pogo_hops', day: 'Warm-Up', block: 0,
+        name: 'Stiff Ankle Pogo Hops',
+        videoId: 'j0nl5dWuqN4', channel: 'Runna',
+        category: 'Wrestling Speed',
+        prescription: '2 x 15 stiff contacts',
+        cues: 'Dorsiflex ankles before landing, minimal knee bend, quick elastic bounce off forefoot.',
+        transfer: 'Primes Achilles tendon stiffness for explosive first-step level changes and circling.',
+        faults: 'Letting heels smash into the floor or bending knees deeply. Fix: Stay tall and springy.',
+        scaling: 'Start with lower-amplitude rhythmic hops before maximizing height.'
       },
-      penetration_shot: {
-        id: 'penetration_shot',
-        name: 'Penetration Shot Burst',
-        category: 'Speed',
-        badge: 'Speed & Wrestling',
-        color: 'amber',
-        svgType: 'shot_burst',
-        cues: [
-          'Drop level first by bending knees and ankles—keep chest tall and head up.',
-          'Fire the lead foot deep between imaginary opponent feet, knee touching down softly before exploding into a 10-yd sprint.',
-          'Stop the set if burst speed drops >3–4%.'
-        ],
-        transfer: 'Converts heavy sled horizontal force into lightning-fast first-step takedown entry speed.',
-        faults: 'Bending at the waist instead of dropping the hips. Fix: Drop your tailbone straight down before firing forward.',
-        scaling: {
-          regression: 'Practice smooth level-change steps without the 10-yd sprint finish.',
-          progression: 'React to an unpredictable audio/visual cue before shooting.'
-        }
+
+      // DAY 1: SHOTS AND PUSH
+      {
+        id: 'prowler_push', day: 'Day 1', block: 1, code: '1A', baseSets: 4, inSeasonSets: 3, restSec: 150, metric: 'Yd',
+        name: 'Heavy Prowler Sled Push (Low Stance)',
+        videoId: '3KWK7SIdPz4', channel: 'Joe DeFranco',
+        category: 'Wrestling Speed',
+        prescription: '4 x 10 yd @ 60–75% BW (2.5 min rest)',
+        cues: '45-degree shin angle, low wrestling chest angle, drive horizontally off trail big toe without early hip rise.',
+        transfer: 'Builds horizontal hip projection to blast through double-leg and high-crotch entries.',
+        faults: 'Hips popping up early on step 1. Fix: Keep head neutral and stay under a low ceiling.',
+        scaling: 'Drop load 10% if 10-yd drive slows noticeably past rep 2.'
       },
-      zercher_squat: {
-        id: 'zercher_squat',
-        name: 'Zercher Squat',
-        category: 'Traditional',
-        badge: 'Traditional & Contrast',
-        color: 'amber',
-        svgType: 'zercher',
-        cues: [
-          'Cradle the barbell tightly in the crooks of your elbows; clasp hands or keep fists high and upper back locked.',
-          'Descend with a controlled 2-second eccentric until elbows clear inside the knees.',
-          'Drive up violently at maximal concentric intent (target 0.45–0.55 m/s).'
-        ],
-        transfer: 'Builds crushing anterior-chain bracing, thoracic anti-flexion, and lift-off strength for mat returns and body-lock takedowns.',
-        faults: 'Upper back rounding under load. Fix: Pinch shoulder blades slightly and keep elbows driven up.',
-        scaling: {
-          regression: 'Use a Fat Gripz / barbell pad or start from rack pins at mid-range.',
-          progression: 'Week 3: Add a 5-second Overcoming Isometric push into safety pins 60s before Scoop Tosses.'
-        }
+      {
+        id: 'penetration_step', day: 'Day 1', block: 1, code: '1B', baseSets: 2, inSeasonSets: 2, restSec: 150, metric: 'Sec',
+        name: 'Penetration Step / Shot Entry Burst',
+        videoId: '74LN3ev3TAs', channel: 'FANATIC WRESTLING (Adam Wheeler)',
+        category: 'Wrestling Speed',
+        prescription: '2 x 10 yd contrast burst after sleds',
+        cues: 'Drop level cleanly before stepping, knee drives over toe, head up, explode through hips into 10-yd sprint.',
+        transfer: 'Converts heavy sled force into razor-sharp takedown entry speed via post-activation potentiation.',
+        faults: 'Bending at the waist instead of dropping hips. Fix: Drop tailbone straight down first.',
+        scaling: 'Cut reps early if burst speed drops >3–4%.'
       },
-      med_ball_scoop: {
-        id: 'med_ball_scoop',
+      {
+        id: 'zercher_squat', day: 'Day 1', block: 2, code: '2A', baseSets: 4, inSeasonSets: 2, restSec: 60, metric: 'Reps', hasIsoWeek3: true,
+        name: 'Barbell Zercher Squat',
+        videoId: 'y4xBAqdQmtA', channel: 'Judd Lienhard',
+        category: 'Traditional Strength',
+        prescription: '4 x 3 @ 80–85% 1RM (2s eccentric, 60s -> Toss; Week 3: +5s Overcoming Iso)',
+        cues: 'Cradle bar tight in elbow crooks, brace ribs down, control 2s descent, drive up violently for mat-return strength.',
+        transfer: 'Forges anterior-chain bracing and upper-back anti-flexion for lifting resisting opponents.',
+        faults: 'Upper back rounding under load. Fix: Keep fists high and elbows driven up.',
+        scaling: 'Use a barbell pad if needed; Week 3 adds 5s Overcoming Iso into pins 60s pre-toss.'
+      },
+      {
+        id: 'scoop_toss', day: 'Day 1', block: 2, code: '2B', baseSets: 4, inSeasonSets: 2, restSec: 180, metric: 'Reps',
         name: 'Rotational Med Ball Scoop Toss',
-        category: 'FP',
-        badge: 'Functional Patterns',
-        color: 'cyan',
-        svgType: 'scoop_toss',
-        cues: [
-          'Stand perpendicular to a wall in an athletic wrestling stance holding an 8–12 lb med ball at your back hip.',
-          'Pivot violently off the trail foot, snapping hips and rib cage through to launch the ball into the wall.',
-          'Decelerate cleanly without losing balance.'
-        ],
-        transfer: 'Links lower-body hip extension to transverse-plane throw torque for hip tosses, snap-downs, and high-amplitude finishes.',
-        faults: 'Throwing with the arms alone. Fix: Initiate every rep by squishing the bug with the back foot.',
-        scaling: {
-          regression: 'Use a 6 lb ball focusing on crisp hip-to-shoulder sequencing.',
-          progression: 'Execute 60s after heavy Zercher triples to capture PAP rotational power.'
-        }
+        videoId: 'HLwSkCBM_xY', channel: 'CresseyPerf',
+        category: 'Functional Patterns',
+        prescription: '4 x 3 / side explosive contrast (3 min rest)',
+        cues: 'Load rear hip, pivot forcefully through ground, whip hips and thorax into wall throw.',
+        transfer: 'Chains Zercher hip extension into transverse-plane throw torque for hip tosses and finishes.',
+        faults: 'Throwing with arms alone. Fix: Initiate every rep by pivoting the back foot.',
+        scaling: 'Use 8–12 lb med ball for peak rotational velocity.'
       },
-      atg_split_squat: {
-        id: 'atg_split_squat',
+      {
+        id: 'atg_split_squat', day: 'Day 1', block: 3, code: '3A', baseSets: 3, inSeasonSets: 2, restSec: 90, metric: 'Reps', kotNote: 'Elev (Flat / 4in)',
         name: 'ATG Split Squat',
-        category: 'ATG',
-        badge: 'ATG / KOT',
-        color: 'emerald',
-        svgType: 'atg_split',
-        cues: [
-          'Take a long split stance; drive the front knee smoothly forward past the toes until hamstring fully covers calf.',
-          'Keep the back knee locked straight to stretch the rear hip flexor.',
-          'Drive back to start smoothly without bouncing out of the bottom.'
-        ],
-        transfer: 'Bulletproofs the knees and hip flexors for deep penetration steps, funk rolls, and awkward scrambling positions.',
-        faults: 'Rear knee bending or front heel lifting uncontrollably. Fix: Elevate the front foot on a 4–6 in slant/box until flat-ground mobility is pain-free.',
-        scaling: {
-          regression: 'Front foot elevated 4–8 inches, bodyweight only.',
-          progression: 'Flat ground with dumbbells or barbell in front rack (log load + elevation).'
-        }
+        videoId: 'LHX34TpJxbQ', channel: 'ATG Exercise Coaching',
+        category: 'ATG / KOT',
+        prescription: '3 x 6–8 / leg (log load + front-foot elevation)',
+        cues: 'Front knee drives smoothly past toes until hamstring covers calf, rear leg locked straight, upright torso.',
+        transfer: 'Bulletproofs knees and hip flexors for deep penetration steps and awkward scrambles.',
+        faults: 'Rear knee bending or knee pain at bottom. Fix: Elevate front foot 4–6 inches until pain-free.',
+        scaling: 'Progress by lowering elevation to flat ground before adding heavy dumbbells.'
       },
-      tibialis_raise: {
-        id: 'tibialis_raise',
-        name: 'Weighted Tibialis Raise',
-        category: 'ATG',
-        badge: 'ATG / KOT',
-        color: 'emerald',
-        svgType: 'tib_raise',
-        cues: [
-          'Sit on a bench with calves supported and ankles free, loading a tibialis bar across the forefoot.',
-          'Pull toes maximally toward shins for a 1-second peak squeeze, then lower slowly to full plantarflexion.',
-          'Complete 20 controlled reps per set.'
-        ],
-        transfer: 'Acts as the primary braking system for rapid level-change decelerations and protects the knee from anterior shear.',
-        faults: 'Rushing reps with momentum. Fix: Pause 1 full second at top dorsiflexion.',
-        scaling: {
-          regression: 'Wall-supported bodyweight tibialis raises (25 reps).',
-          progression: 'Load tib bar to 15–20% of bodyweight for crisp sets of 20.'
-        }
+      {
+        id: 'tibialis_raise', day: 'Day 1', block: 3, code: '3B', baseSets: 3, inSeasonSets: 2, restSec: 90, metric: 'Reps',
+        name: 'Weighted Tibialis Raise (Tib Bar)',
+        videoId: 'WW-V9r487xo', channel: 'Athletic Institute',
+        category: 'ATG / KOT',
+        prescription: '3 x 20 (90s rest)',
+        cues: 'Lock knees on bench edge, pull toes maximally toward shins, pause 1s at peak contraction, control full stretch.',
+        transfer: 'Primary braking muscle for rapid level-change decelerations and knee protection.',
+        faults: 'Bouncing reps quickly. Fix: Hold a crisp 1-second squeeze at top dorsiflexion.',
+        scaling: 'Wall bodyweight tib raises if no tib bar is available.'
       },
-      band_sprawl: {
-        id: 'band_sprawl',
-        name: 'Band-Resisted Sprawl & Burst',
-        category: 'Speed',
-        badge: 'Speed & Wrestling',
-        color: 'amber',
-        svgType: 'sprawl',
-        cues: [
-          'Anchor light resistance bands around waist or ankles; stay compact in your wrestling stance.',
-          'On cue, snap shoelaces flat and drive hips heavy toward the mat, then pop up immediately into a 10-yd max burst.',
-          'Honor full 2.5-minute rest between rounds.'
-        ],
+
+      // DAY 2: SPRAWL AND LIFT
+      {
+        id: 'wrestling_sprawl', day: 'Day 2', block: 1, code: '1A', baseSets: 5, inSeasonSets: 3, restSec: 150, metric: 'Reps',
+        name: 'Wrestling Sprawl Drill',
+        videoId: 'QMVavyxjlNU', channel: 'Cary Kolat',
+        category: 'Wrestling Speed',
+        prescription: '5 x (2 Sprawls + 10 yd Burst) (2.5 min rest)',
+        cues: 'Drop hips heavy on cue, shoelaces flat, arch hips into mat, pop straight back into 10-yd max burst.',
         transfer: 'Sharpens defensive hip-drop velocity and immediate re-attack transition speed.',
-        faults: 'Hitting the mat with knees first or sagging lower back. Fix: Drive shoelaces back and keep chest up.',
-        scaling: {
-          regression: 'Unresisted crisp sprawls focusing on rapid hip return.',
-          progression: 'Pair immediately with 3 maximal Overhead Med Ball Slams.'
-        }
+        faults: 'Hitting mat with knees first. Fix: Shoot shoelaces back and drive hips heavy.',
+        scaling: 'Add light waist/ankle bands for extra resistance when fresh.'
       },
-      med_ball_slam: {
-        id: 'med_ball_slam',
+      {
+        id: 'med_ball_slam', day: 'Day 2', block: 1, code: '1B', baseSets: 5, inSeasonSets: 3, restSec: 150, metric: 'Reps',
         name: 'Overhead Med Ball Slam',
-        category: 'Speed',
-        badge: 'Speed & Wrestling',
-        color: 'amber',
-        svgType: 'mb_slam',
-        cues: [
-          'Reach tall onto balls of feet with a 12–20 lb non-bounce slam ball overhead.',
-          'Whip your lats, abs, and hips downward together, smashing the ball into the floor right in front of your toes.',
-          'Reset completely between each of the 3 max-intent reps.'
-        ],
-        transfer: 'Directly trains explosive collar-tie snap-down velocity and upper-body lat-to-core force transfer.',
-        faults: 'Squatting slowly instead of snapping the hips and lats violently.',
-        scaling: {
-          regression: 'Use 10 lb ball with emphasis on speed.',
-          progression: '20 lb slam ball immediately following resisted sprawls.'
-        }
+        videoId: 'QxYhFwMd1Ks', channel: 'CORE Strong Fitness',
+        category: 'Functional Patterns',
+        prescription: '5 x 3 maximal slams (paired with sprawls)',
+        cues: 'Tall extension on toes, violently snap ribs down and slam ball through floor to train collar-tie snap-down velocity.',
+        transfer: 'Trains explosive lat-to-core flexion for heavy collar-tie snap-downs.',
+        faults: 'Squatting slowly instead of whipping hips and lats violently.',
+        scaling: 'Use 12–20 lb non-bounce slam ball; reset fully between reps.'
       },
-      trap_bar: {
-        id: 'trap_bar',
+      {
+        id: 'trap_bar', day: 'Day 2', block: 2, code: '2A', baseSets: 4, inSeasonSets: 2, restSec: 45, metric: 'Reps', hasIsoWeek3: true,
         name: 'Trap Bar Deadlift',
-        category: 'Traditional',
-        badge: 'Traditional & Contrast',
-        color: 'amber',
-        svgType: 'trap_bar',
-        cues: [
-          'Step into center of hex bar, wedge hips into an athletic hinge, and pull slack out of the handles.',
-          'Rip the bar off the floor at maximal concentric speed (target >0.50 m/s).',
-          'Reset dead-stop on the floor between every rep.'
-        ],
-        transfer: 'Builds peak vertical rate of force development for lifting opponents off the mat and finishing high-crotch lifts.',
-        faults: 'Grinding slow reps past rep 2. Fix: Drop load by 5% if bar speed visibly slows.',
-        scaling: {
-          regression: 'Use high handles at 70–75% 1RM.',
-          progression: 'Week 3: Add 5s Overcoming Iso mid-thigh pin pull 60s before Sandbag Carry.'
-        }
+        videoId: 'v-SrIcAp3vM', channel: 'Summit Performance Club',
+        category: 'Traditional Strength',
+        prescription: '4 x 3 @ 78–83% 1RM (max concentric speed, 45s -> Carry; Week 3: +5s Overcoming Iso)',
+        cues: 'Pull slack out of handles, neutral spine, explode off floor from dead stop; drop 5% if bar speed slows.',
+        transfer: 'Develops vertical rate of force development for lifting opponents off the mat.',
+        faults: 'Grinding slow reps past rep 2. Fix: Keep bar velocity crisp (>0.45 m/s).',
+        scaling: 'Week 3: Add 5s Mid-Thigh Overcoming Iso into pins 60s before Sandbag Carry.'
       },
-      sandbag_carry: {
-        id: 'sandbag_carry',
-        name: 'Heavy Sandbag Bearhug Carry',
-        category: 'Traditional',
-        badge: 'Traditional & Contrast',
-        color: 'amber',
-        svgType: 'sandbag',
-        cues: [
-          'Lap a 100–150 lb sandbag, lock your hands around the middle, and pull it high and tight against your sternum.',
-          'Squeeze glutes, brace ribs down, and march aggressively for 25 yards without leaning backward.',
-          'Breathe behind the brace.'
-        ],
-        transfer: 'Exact biomechanical match for locked-hands mat returns, body-lock compression, and breathing under heavy opponent pressure.',
-        faults: 'Leaning back into lumbar hyperextension. Fix: Keep ribs stacked over pelvis and take crisp steps.',
-        scaling: {
-          regression: '75–100 lb sandbag for 20 yards.',
-          progression: '150+ lb sandbag immediately 45s after Trap Bar triples.'
-        }
+      {
+        id: 'sandbag_carry', day: 'Day 2', block: 2, code: '2B', baseSets: 4, inSeasonSets: 2, restSec: 180, metric: 'Yd',
+        name: 'Sandbag Bearhug Carry',
+        videoId: 'eMJ4g9eQ5vs', channel: 'PRsAllDay',
+        category: 'Traditional Strength',
+        prescription: '4 x 25 yd heavy (100–150 lb, 3 min rest)',
+        cues: 'Lap sandbag tight to chest, lock hands, keep ribs stacked over pelvis, march aggressively to build mat-return grip.',
+        transfer: 'Direct match for locked-hands mat returns and breathing under heavy opponent pressure.',
+        faults: 'Leaning backward into lumbar hyperextension. Fix: Brace abs and stack ribs over hips.',
+        scaling: 'Start at 100 lb and build toward 150+ lb.'
       },
-      nordic_curl: {
-        id: 'nordic_curl',
+      {
+        id: 'nordic_curl', day: 'Day 2', block: 3, code: '3A', baseSets: 3, inSeasonSets: 2, restSec: 120, metric: 'Reps', kotNote: 'Band / Ecc sec',
         name: 'Nordic Hamstring Curl',
-        category: 'ATG',
-        badge: 'ATG / KOT',
-        color: 'emerald',
-        svgType: 'nordic',
-        cues: [
-          'Anchor ankles firmly on the Nordic bench; squeeze glutes so hips stay completely straight (no bending at waist).',
-          'Lower torso toward the pad as slowly as possible (3–4s eccentric).',
-          'Use a light push-up return or band assistance to pull back cleanly.'
-        ],
-        transfer: 'Bulletproofs hamstrings against high-velocity single-leg finishes, splits, and explosive scramble extensions.',
-        faults: 'Hinging at the hips to fake range. Fix: Keep a straight line from knees through shoulders.',
-        scaling: {
-          regression: 'Heavy overhead band assistance or 30° incline Nordic bench.',
-          progression: 'Full unassisted concentric + eccentric reps.'
-        }
+        videoId: '6NCN6kOagfY', channel: 'The Kneesovertoesguy',
+        category: 'ATG / KOT',
+        prescription: '3 x 4–6 (log band assistance + eccentric sec)',
+        cues: 'Squeeze glutes, keep hips fully extended in straight line, fight gravity slowly on descent.',
+        transfer: 'Protects hamstrings against high-velocity single-leg finishes and funk rolls.',
+        faults: 'Hinging at the waist to fake range. Fix: Keep glutes squeezed and hips flat.',
+        scaling: 'Use overhead band assistance or incline Nordic bench to control 3–4s eccentrics.'
       },
-      seated_gm: {
-        id: 'seated_gm',
+      {
+        id: 'seated_gm', day: 'Day 2', block: 3, code: '3B', baseSets: 3, inSeasonSets: 2, restSec: 120, metric: 'Reps',
         name: 'Barbell Seated Good Morning',
-        category: 'ATG',
-        badge: 'ATG / KOT',
-        color: 'emerald',
-        svgType: 'seated_gm',
-        cues: [
-          'Sit on a bench with feet planted wide and knees pushed out; rest barbell across upper traps.',
-          'Hinge forward at the hips with a flat back until torso nears the bench between your thighs.',
-          'Drive smoothly back upright squeezing glutes and spinal erectors.'
-        ],
-        transfer: 'Builds resilient end-range lumbar and adductor strength when folded in bottom scrambles or defending gut wrenches.',
-        faults: 'Rounding the lower back early. Fix: Keep chest proud and reduce load until full range is clean.',
-        scaling: {
-          regression: 'Light dumbbells held between legs or empty bar.',
-          progression: 'Build gradually to 50% bodyweight for crisp sets of 8.'
-        }
+        videoId: 'cJWYiUkiWrE', channel: 'BBB Gyms',
+        category: 'ATG / KOT',
+        prescription: '3 x 8 (2 min rest)',
+        cues: 'Wide straddle on bench, brace core, hinge forward cleanly between thighs to load adductors, hips, and lumbar end range.',
+        transfer: 'Builds resilient lumbar and groin strength when folded in bottom scrambles.',
+        faults: 'Rounding the lower back early. Fix: Reduce weight and lead with chest.',
+        scaling: 'Start with empty bar or light dumbbells before loading.'
       },
-      fp_step_press: {
-        id: 'fp_step_press',
-        name: 'FP Contralateral Cable Step-Press',
-        category: 'FP',
-        badge: 'Functional Patterns',
-        color: 'cyan',
-        svgType: 'fp_press',
-        cues: [
-          'Face away from a chest-height cable; step forward with the opposite leg as you punch the cable arm forward.',
-          'Coordinate clean thoracic rotation through the rib cage while keeping the front knee steady over midfoot.',
-          'Retract with control and pair immediately with the Reciprocal Cable Row.'
-        ],
-        transfer: 'Trains the anterior oblique myofascial sling (back glute → obliques → opposite shoulder) for heavy posts, underhooks, and club-to-shot setups.',
-        faults: 'Shrugging the shoulder or twisting the lumbar spine. Fix: Rotate smoothly from the mid-back and hips.',
-        scaling: {
-          regression: 'Static staggered stance before adding the dynamic step.',
-          progression: 'Explosive punch velocity with crisp deceleration.'
-        }
+
+      // DAY 3: TORQUE AND ARMOR
+      {
+        id: 'fp_cable_press', day: 'Day 3', block: 1, code: '1A', baseSets: 4, inSeasonSets: 3, restSec: 90, metric: 'Reps',
+        name: 'FP Single-Arm Rotational Cable Press',
+        videoId: '4eDrWcxasQg', channel: 'AJ Zeglen',
+        category: 'Functional Patterns',
+        prescription: '4 x 6 / side (superset with Row)',
+        cues: 'Step into contralateral staggered stance, punch cable forward with crisp thoracic rotation while front knee tracks over midfoot.',
+        transfer: 'Trains anterior oblique sling (back glute → obliques → opposite shoulder) for heavy posts and underhooks.',
+        faults: 'Shrugging shoulder or twisting lower back. Fix: Rotate smoothly through rib cage.',
+        scaling: 'Master static split stance before adding dynamic step.'
       },
-      fp_rot_row: {
-        id: 'fp_rot_row',
-        name: 'Reciprocal Rotational Cable Row',
-        category: 'FP',
-        badge: 'Functional Patterns',
-        color: 'cyan',
-        svgType: 'fp_row',
-        cues: [
-          'Face the cable stack in a contralateral staggered stance; reach forward with thoracic rotation.',
-          'Pull the handle smoothly to your ribs while driving the opposite hip back and rotating the rib cage open.',
-          'Keep shoulders packed down away from ears.'
-        ],
-        transfer: 'Forges posterior oblique sling power for arm drags, Russian ties, and violent underhook pummeling.',
-        faults: 'Pulling only with the bicep. Fix: Lead with the elbow and rib-cage rotation.',
-        scaling: {
-          regression: 'Lighter cable load with 2-second pause at rib cage.',
-          progression: 'Dynamic step-back pull synchronized with hip extension.'
-        }
+      {
+        id: 'fp_cable_row', day: 'Day 3', block: 1, code: '1B', baseSets: 4, inSeasonSets: 3, restSec: 90, metric: 'Reps',
+        name: 'FP Rotational Single-Arm Cable Row',
+        videoId: 'GQZ9Hy6XN9Q', channel: 'Functional Effect Fitness',
+        category: 'Functional Patterns',
+        prescription: '4 x 6 / side (90s rest)',
+        cues: 'Reciprocal pull connecting opposite glute, obliques, and lat—rotate cleanly through rib cage without shrugging.',
+        transfer: 'Builds posterior oblique sling torque for arm drags, Russian ties, and pummeling.',
+        faults: 'Pulling only with the bicep. Fix: Drive elbow back with thoracic rotation.',
+        scaling: 'Pause 1s at rib cage to lock in scapular control.'
       },
-      landmine_twist: {
-        id: 'landmine_twist',
-        name: 'Landmine Rotational Twist',
-        category: 'FP',
-        badge: 'Functional Patterns',
-        color: 'cyan',
-        svgType: 'landmine',
-        cues: [
-          'Hold the end of a landmine barbell with both hands at chest height in an athletic base.',
-          'Pivot off the outside foot and whip the bar in a tight arc across your centerline, braking hard with braced obliques.',
-          'Keep arms long and hips engaged.'
-        ],
-        transfer: 'Mirrors rotational throw torque, re-attack redirections, and anti-rotation stability when defending lateral drops.',
-        faults: 'Swinging with straight legs and loose core. Fix: Pivot the trail foot and snap the ribs.',
-        scaling: {
-          regression: 'Empty barbell focusing on crisp braking.',
-          progression: 'Add 25–45 lb plate for explosive sets of 5/side.'
-        }
+      {
+        id: 'landmine_twist', day: 'Day 3', block: 2, code: '2A', baseSets: 4, inSeasonSets: 2, restSec: 120, metric: 'Reps',
+        name: 'Standing Landmine Rotation / Twist',
+        videoId: 'XsGXCQOpP2A', channel: 'ONEighty Athletics',
+        category: 'Functional Patterns',
+        prescription: '4 x 5 / side (superset with Towel Chin-Up)',
+        cues: 'Pivot trail foot aggressively, whip bar across centerline, brake hard with obliques for throw torque.',
+        transfer: 'Mirrors throw torque, re-attack redirections, and anti-rotation defense.',
+        faults: 'Swinging with stiff legs. Fix: Pivot back foot and snap hips.',
+        scaling: 'Start with empty bar to master crisp oblique braking.'
       },
-      towel_chinup: {
-        id: 'towel_chinup',
-        name: 'Weighted Towel Chin-Up',
-        category: 'Traditional',
-        badge: 'Traditional & Contrast',
-        color: 'amber',
-        svgType: 'towel_chin',
-        cues: [
-          'Drape two sturdy towels over a pull-up bar and grip them vertically with crushing hand pressure.',
-          'Pull chest aggressively toward hands while keeping ribs braced and legs quiet.',
-          'Lower under full control to a dead hang.'
-        ],
-        transfer: 'Builds vice-like wrist-control grip endurance alongside explosive upper-back pulling power.',
-        faults: 'Kipping or half-repping at the bottom. Fix: Full extension every rep.',
-        scaling: {
-          regression: 'Bodyweight towel chin-ups or one hand on bar, one on towel.',
-          progression: 'Add dip belt load for heavy sets of 5.'
-        }
+      {
+        id: 'towel_chinup', day: 'Day 3', block: 2, code: '2B', baseSets: 4, inSeasonSets: 2, restSec: 120, metric: 'Reps',
+        name: 'Towel Chin-Up / Pull-Up',
+        videoId: 'bgRHdNsRaCs', channel: 'FitnessFAQs',
+        category: 'Traditional Strength',
+        prescription: '4 x 5 heavy/crisp (2 min rest)',
+        cues: 'Crush thick towels draped over bar, pull chest high with full scapular depression for wrist-control grip strength.',
+        transfer: 'Forges vice-like wrist-control grip endurance alongside upper-back pulling power.',
+        faults: 'Half-repping at bottom. Fix: Full dead-hang extension every rep.',
+        scaling: 'Use 1 hand on bar / 1 on towel if needed, or add dip-belt weight.'
       },
-      slant_squat: {
-        id: 'slant_squat',
-        name: 'Slant Board Squat (20–25°)',
-        category: 'ATG',
-        badge: 'ATG / KOT',
-        color: 'emerald',
-        svgType: 'slant_squat',
-        cues: [
-          'Stand on a 20–25° slant board with heels elevated, holding dumbbells or a front-racked barbell.',
-          'Keep torso completely upright and sink all the way down until hamstrings cover calves.',
-          'Drive smoothly up through full range without bouncing.'
-        ],
-        transfer: 'Fortifies the VMO and patellar tendon through maximum knee flexion for deep defensive stances and scrambles.',
-        faults: 'Stopping at parallel. Fix: Lighten load to achieve full hamstring-to-calf depth.',
-        scaling: {
-          regression: 'Bodyweight with light counterbalance plate.',
-          progression: 'Front-racked barbell or heavy dumbbells for 3x8–10.'
-        }
-      },
-      copenhagen_plank: {
-        id: 'copenhagen_plank',
+      {
+        id: 'copenhagen_plank', day: 'Day 3', block: 3, code: '3A', baseSets: 3, inSeasonSets: 2, restSec: 90, metric: 'Sec',
         name: 'Long-Lever Copenhagen Plank',
-        category: 'ATG',
-        badge: 'ATG / KOT',
-        color: 'emerald',
-        svgType: 'copenhagen',
-        cues: [
-          'Place top ankle/shin on a bench while supporting your upper body on your bottom forearm.',
-          'Lift hips into a straight side-plank line, squeezing the top adductor hard for 25 seconds per side.',
-          'Keep hips stacked—do not roll forward.'
-        ],
-        transfer: 'Protects the groin and lateral sling when stretched wide defending single-leg takedowns and turks.',
-        faults: 'Hips sagging toward floor. Fix: Shorten the lever by placing the top knee on the bench.',
-        scaling: {
-          regression: 'Short-lever (knee on bench) for 20 seconds.',
-          progression: 'Long-lever (ankle on bench) with bottom leg floating for 25–30s.'
-        }
+        videoId: 'YRRnnZsRs9U', channel: 'E3 Rehab',
+        category: 'ATG / KOT',
+        prescription: '3 x 25s / side (90s rest)',
+        cues: 'Top ankle or shin anchored on bench, stack hips straight, drive top leg downward to fortify adductors against wide scrambles.',
+        transfer: 'Protects the groin and lateral sling when stretched wide defending takedowns.',
+        faults: 'Hips sagging toward floor. Fix: Shorten lever (top knee on bench) if needed.',
+        scaling: 'Progress from knee-on-bench (20s) to ankle-on-bench (25–30s).'
       },
-      neck_iso: {
-        id: 'neck_iso',
-        name: '4-Way Isometric Neck Holds',
-        category: 'ATG',
-        badge: 'ATG / KOT',
-        color: 'emerald',
-        svgType: 'neck_iso',
-        cues: [
-          'Use a light band, harness, or manual hand resistance in all 4 directions (flexion, extension, left/right lateral).',
-          'Keep chin slightly tucked and spine neutral—do not crane the head.',
-          'Hold steady 70–80% isometric tension for 15 seconds per direction.'
-        ],
-        transfer: 'Stabilizes the cervical spine under heavy collar ties, head-in-the-temple pressure, and bridging.',
-        faults: 'Jerking into end-range extension. Fix: Smooth ramp-up to neutral isometric brace.',
-        scaling: {
-          regression: 'Gentle manual hand resistance for 10s/direction.',
-          progression: 'Band-resisted 4-way holds for 15–20s/direction.'
-        }
+      {
+        id: 'slant_squat', day: 'Day 3', block: 3, code: '3B', baseSets: 3, inSeasonSets: 2, restSec: 90, metric: 'Reps', kotNote: 'Board Angle',
+        name: 'Slant Board Squat (20–25° ATG)',
+        videoId: 'D8WiAs9mK90', channel: 'ATG Exercise Coaching',
+        category: 'ATG / KOT',
+        prescription: '3 x 8–10 (full depth)',
+        cues: 'Upright torso on 20–25° slant board, knees glide forward until hamstrings cover calves, smooth pain-free drive.',
+        transfer: 'Fortifies VMO and patellar tendon through maximum knee flexion for deep scrambles.',
+        faults: 'Stopping at parallel. Fix: Lighten load to reach full hamstring-to-calf depth.',
+        scaling: 'Bodyweight counterbalance → dumbbells → front-racked barbell.'
+      },
+      {
+        id: 'neck_iso', day: 'Day 3', block: 3, code: '3C', baseSets: 3, inSeasonSets: 2, restSec: 60, metric: 'Sec',
+        name: '4-Way Isometric Neck Hold',
+        videoId: '5TxB_CwzRIE', channel: 'James Kelly',
+        category: 'Wrestling Armor',
+        prescription: '3 x 15s / direction (front, back, left, right)',
+        cues: 'Neutral chin tuck, build steady 70–85% isometric pressure into band/harness/hand without letting head budge.',
+        transfer: 'Stabilizes cervical spine under collar ties, head-in-the-temple pressure, and bridging.',
+        faults: 'Jerking neck into extension. Fix: Smooth ramp-up with neutral spine.',
+        scaling: 'Start with manual hand resistance before advancing to bands or harness.'
       }
-    };
-
-    // =========================================================================
-    // 2. 3-DAY WRESTLING PROGRAM DEFINITION
-    // =========================================================================
-    const PROGRAM = {
-      1: {
-        title: 'Day 1: Shots & Push',
-        tendonFocus: 'Patellar Tendon',
-        exercises: [
-          { id: 'heavy_sled', code: '1A', baseSets: 4, inSeasonSets: 3, target: '10 yd (60–75% BW)', restSec: 150, metricType: 'dist', hasIsoWeek3: false },
-          { id: 'penetration_shot', code: '1B', baseSets: 2, inSeasonSets: 2, target: '10 yd Burst (Max Intent)', restSec: 150, metricType: 'time', hasIsoWeek3: false },
-          { id: 'zercher_squat', code: '2A', baseSets: 4, inSeasonSets: 2, target: '3 reps (80–85% • 0.45–0.55 m/s)', restSec: 60, metricType: 'reps', hasIsoWeek3: true, isoNote: 'Week 3: Add 5s Overcoming Iso into pins 60s before Scoop Toss' },
-          { id: 'med_ball_scoop', code: '2B', baseSets: 4, inSeasonSets: 2, target: '3/side Rotational Toss', restSec: 180, metricType: 'reps', hasIsoWeek3: false },
-          { id: 'atg_split_squat', code: '3A', baseSets: 3, inSeasonSets: 2, target: '6–8 / leg (Full KOT)', restSec: 90, metricType: 'reps', hasKotNote: true, kotPlaceholder: 'Elev (e.g. Flat / 4in)' },
-          { id: 'tibialis_raise', code: '3B', baseSets: 3, inSeasonSets: 2, target: '20 reps Weighted', restSec: 90, metricType: 'reps', hasIsoWeek3: false }
-        ]
-      },
-      2: {
-        title: 'Day 2: Sprawl & Lift',
-        tendonFocus: 'Hamstring Tendon',
-        exercises: [
-          { id: 'band_sprawl', code: '1A', baseSets: 5, inSeasonSets: 3, target: '2 Sprawls + 10 yd Burst', restSec: 150, metricType: 'reps', hasIsoWeek3: false },
-          { id: 'med_ball_slam', code: '1B', baseSets: 5, inSeasonSets: 3, target: '3 Max Slams', restSec: 150, metricType: 'reps', hasIsoWeek3: false },
-          { id: 'trap_bar', code: '2A', baseSets: 4, inSeasonSets: 2, target: '3 reps (78–83% • Crisp)', restSec: 45, metricType: 'reps', hasIsoWeek3: true, isoNote: 'Week 3: Add 5s Mid-Thigh Overcoming Iso 60s before Carry' },
-          { id: 'sandbag_carry', code: '2B', baseSets: 4, inSeasonSets: 2, target: '25 yd Bearhug (100–150 lb)', restSec: 180, metricType: 'dist', hasIsoWeek3: false },
-          { id: 'nordic_curl', code: '3A', baseSets: 3, inSeasonSets: 2, target: '4–6 reps (3–4s Ecc)', restSec: 120, metricType: 'reps', hasKotNote: true, kotPlaceholder: 'Band / Tempo' },
-          { id: 'seated_gm', code: '3B', baseSets: 3, inSeasonSets: 2, target: '8 reps Full Range', restSec: 120, metricType: 'reps', hasIsoWeek3: false }
-        ]
-      },
-      3: {
-        title: 'Day 3: Torque & Armor',
-        tendonFocus: 'Groin / Hip Adductor',
-        exercises: [
-          { id: 'fp_step_press', code: '1A', baseSets: 4, inSeasonSets: 3, target: '6/side Contralateral', restSec: 90, metricType: 'reps', hasIsoWeek3: false },
-          { id: 'fp_rot_row', code: '1B', baseSets: 4, inSeasonSets: 3, target: '6/side Reciprocal', restSec: 90, metricType: 'reps', hasIsoWeek3: false },
-          { id: 'landmine_twist', code: '2A', baseSets: 4, inSeasonSets: 2, target: '5/side Explosive Pivot', restSec: 120, metricType: 'reps', hasIsoWeek3: false },
-          { id: 'towel_chinup', code: '2B', baseSets: 4, inSeasonSets: 2, target: '5 reps Heavy Grip', restSec: 120, metricType: 'reps', hasIsoWeek3: false },
-          { id: 'slant_squat', code: '3A', baseSets: 3, inSeasonSets: 2, target: '8–10 reps (20–25°)', restSec: 90, metricType: 'reps', hasKotNote: true, kotPlaceholder: 'Board Angle' },
-          { id: 'copenhagen_plank', code: '3B', baseSets: 3, inSeasonSets: 2, target: '25s / side Long-Lever', restSec: 90, metricType: 'time', hasIsoWeek3: false },
-          { id: 'neck_iso', code: '3C', baseSets: 3, inSeasonSets: 2, target: '15s / direction (4-Way)', restSec: 60, metricType: 'time', hasIsoWeek3: false }
-        ]
-      }
-    };
-
-    const BENCHMARK_DEFS = [
-      { id: 'accel10', label: '10-Yd Penetration / Accel', unit: 'sec', lowerIsBetter: true, placeholder: '1.68' },
-      { id: 'broadJump', label: 'Standing Broad Jump', unit: 'in', lowerIsBetter: false, placeholder: '104' },
-      { id: 'zercher3', label: 'Zercher Squat Working Triple', unit: 'lbs', lowerIsBetter: false, placeholder: '225' },
-      { id: 'trapbar3', label: 'Trap Bar Working Triple', unit: 'lbs', lowerIsBetter: false, placeholder: '365' },
-      { id: 'atgSplit', label: 'ATG Split Squat Load', unit: 'lbs', lowerIsBetter: false, placeholder: '95' },
-      { id: 'nordicEcc', label: 'Nordic Eccentric Control', unit: 'sec', lowerIsBetter: false, placeholder: '4.0' },
-      { id: 'sled4m', label: '4-Min Backward Sled Load', unit: 'lbs', lowerIsBetter: false, placeholder: '135' }
     ];
 
-    // =========================================================================
-    // 3. IN-MEMORY STATE + FIREBASE FIRESTORE SYNC
-    // =========================================================================
-    let state = {
+    const BENCHMARKS = [
+      { id: 'sprint10', label: '10-Yd Penetration Sprint', unit: 'sec', lowerIsBetter: true, ph: '1.68' },
+      { id: 'broadJump', label: 'Standing Broad Jump', unit: 'in', lowerIsBetter: false, ph: '104' },
+      { id: 'zercher3', label: 'Zercher Squat Working Triple', unit: 'lbs', lowerIsBetter: false, ph: '225' },
+      { id: 'trapBar3', label: 'Trap Bar Working Triple', unit: 'lbs', lowerIsBetter: false, ph: '365' },
+      { id: 'atgSplit', label: 'ATG Split Squat (Load)', unit: 'lbs', lowerIsBetter: false, ph: '95' },
+      { id: 'nordic', label: 'Nordic Curl (Eccentric)', unit: 'sec', lowerIsBetter: false, ph: '4.0' },
+      { id: 'towelChin', label: 'Towel Chin-Up Load', unit: 'lbs', lowerIsBetter: false, ph: '25' },
+      { id: 'sledWarmup', label: 'Backward Sled Warm-Up Load', unit: 'lbs', lowerIsBetter: false, ph: '135' }
+    ];
+
+    const BLOCK_META = {
+      1: {
+        1: { title: 'Block 1 — Speed & Shot Entry', sub: 'CNS Fresh' },
+        2: { title: 'Block 2 — Strength & Rotational Contrast', sub: 'PAP Pairing' },
+        3: { title: 'Block 3 — KOT & Ankle Armor', sub: 'End-Range Resilience' }
+      },
+      2: {
+        1: { title: 'Block 1 — Reactive Sprawl & Snap', sub: 'CNS Fresh' },
+        2: { title: 'Block 2 — Posterior Power & Mat-Return Carry', sub: 'PAP Pairing' },
+        3: { title: 'Block 3 — Hamstring & Lumbar Armor', sub: 'End-Range Resilience' }
+      },
+      3: {
+        1: { title: 'Block 1 — Functional Patterns Slings', sub: 'Contralateral Torque' },
+        2: { title: 'Block 2 — Throw Torque & Grip Strength', sub: 'Upper / Core Contrast' },
+        3: { title: 'Block 3 — Groin, Knee & Neck Armor', sub: 'Structural Resilience' }
+      }
+    };
+
+    const TENDON_FOCUS = { 1: 'Patellar Tendon', 2: 'Hamstring Tendon', 3: 'Groin / Hip Adductor' };
+
+    /* =====================================================================
+       2. STATE MANAGEMENT & LOCALSTORAGE PERSISTENCE
+       ===================================================================== */
+    const STORAGE_KEY = 'matforge_wrestling_v2';
+
+    const DEFAULT_STATE = {
       activeTab: 'train',
       week: 1,
       day: 1,
       seasonMode: 'off', // 'off' | 'in'
+      autoTimer: true,
       warmupOpen: false,
-      warmups: {}, // key: `w${week}_d${day}` -> { sled, lateral, pogos, thoracic, sledLoad }
-      logs: {},    // key: `w${week}_d${day}_${exId}` -> [ { load, reps, vbt, kotNote, done } ]
-      readiness: {}, // key: `w${week}_d${day}` -> { cns, tendon }
-      benchmarks: {} // key: benchId -> { w1, w4 }
+      warmups: {},
+      logs: {},
+      readiness: {},
+      benchmarks: {}
     };
 
-    let db = null;
-    let auth = null;
-    let currentUser = null;
-    let saveTimeout = null;
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'matforge-wrestling-ios';
+    let state = loadState();
+    let activeTechFilter = 'All 21';
 
-    async function initFirebase() {
+    function loadState() {
       try {
-        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-          updateSyncBadge('Local Mode', 'text-amber-400');
-          return;
-        }
-        const firebaseConfig = JSON.parse(__firebase_config);
-        const app = initializeApp(firebaseConfig);
-        db = getFirestore(app);
-        auth = getAuth(app);
-
-        // RULE 3: Auth before queries (Custom Token priority, fallback to Anonymous)
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-
-        onAuthStateChanged(auth, (user) => {
-          currentUser = user;
-          if (!user) return;
-          updateSyncBadge('Cloud Sync', 'text-emerald-400');
-          // RULE 1: Strict private user path
-          const userDocRef = doc(db, 'artifacts', appId, 'users', user.uid, 'matforge_state', 'profile');
-          onSnapshot(userDocRef, (snap) => {
-            if (snap.exists()) {
-              const data = snap.data();
-              state = { ...state, ...data };
-              renderAll();
-            }
-          }, (err) => {
-            console.warn('Firestore listener error:', err);
-            updateSyncBadge('Offline', 'text-amber-400');
-          });
-        });
-      } catch (err) {
-        console.warn('Firebase init skipped:', err);
-        updateSyncBadge('Session Mode', 'text-amber-400');
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        return { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...JSON.parse(raw) };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
       }
     }
 
-    function persistState() {
-      if (!db || !currentUser) return;
-      clearTimeout(saveTimeout);
-      saveTimeout = setTimeout(async () => {
-        try {
-          const userDocRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'matforge_state', 'profile');
-          await setDoc(userDocRef, {
-            week: state.week,
-            day: state.day,
-            seasonMode: state.seasonMode,
-            warmups: state.warmups,
-            logs: state.logs,
-            readiness: state.readiness,
-            benchmarks: state.benchmarks,
-            updatedAt: Date.now()
-          }, { merge: true });
-        } catch (err) {
-          console.warn('Save failed:', err);
-        }
-      }, 450);
-    }
-
-    function updateSyncBadge(label, colorClass) {
-      const el = document.getElementById('syncBadge');
-      if (!el) return;
-      el.className = `px-2.5 py-1 rounded-full text-[10px] font-semibold glass-pill ${colorClass} flex items-center gap-1.5`;
-      el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-current"></span>${label}`;
-    }
-
-    // =========================================================================
-    // 4. WEB AUDIO API TIMER ENGINE (WITH 3-2-1 OVERCOMING ISO COUNTDOWN)
-    // =========================================================================
-    let timerInterval = null;
-    let timerRemaining = 90;
-    let timerTotal = 90;
-    let timerRunning = false;
-    let isoPrepPhase = 0; // 3..2..1 countdown before 5s Iso
-
-    function playBeep(freq = 880, duration = 0.12, type = 'sine') {
+    function saveState() {
       try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('localStorage save failed:', e);
+      }
+    }
+
+    /* =====================================================================
+       3. INLINE YOUTUBE VIDEO EMBED COMPONENT (POSTER -> LIVE IFRAME)
+       ===================================================================== */
+    function buildYouTubeCardHTML(videoId, channel) {
+      const uid = 'yt_' + videoId + '_' + Math.random().toString(36).slice(2, 7);
+      return `
+        <div class="yt-wrap">
+          <div class="yt-aspect" id="${uid}" onclick="activateYouTubeIframe('${uid}', '${videoId}')">
+            <img class="yt-thumb" src="https://i.ytimg.com/vi/${videoId}/hqdefault.jpg" alt="Exercise video thumbnail" loading="lazy" />
+            <div class="yt-scrim">
+              <div class="yt-play-btn" aria-label="Play YouTube video">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              </div>
+            </div>
+            <div class="yt-channel-badge">${escapeHTML(channel)}</div>
+          </div>
+          <div class="yt-footer">
+            <span style="color:var(--text-muted);font-weight:600;">Tap poster to play inline</span>
+            <a class="yt-fallback-link" href="https://www.youtube.com/watch?v=${videoId}" target="_blank" rel="noopener noreferrer">Open in YouTube ↗</a>
+          </div>
+        </div>
+      `;
+    }
+
+    function activateYouTubeIframe(containerId, videoId) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      el.onclick = null;
+      el.innerHTML = `<iframe class="yt-iframe" src="https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&playsinline=1&modestbranding=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+    }
+
+    function toggleInlineVideo(targetId, videoId, channel, cuesText) {
+      const el = document.getElementById(targetId);
+      if (!el) return;
+      if (el.classList.contains('hidden')) {
+        el.classList.remove('hidden');
+        el.innerHTML = buildYouTubeCardHTML(videoId, channel) + (cuesText ? `<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(34,211,238,0.08);border:1px solid var(--cyan-border);font-size:11.5px;line-height:1.45;color:#E0F2FE;"><strong style="color:var(--cyan);">Cues:</strong> ${escapeHTML(cuesText)}</div>` : '');
+      } else {
+        el.classList.add('hidden');
+        el.innerHTML = ''; // Unload iframe to stop audio/video cleanly
+      }
+    }
+
+    function escapeHTML(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    /* =====================================================================
+       4. WEB AUDIO API TIMER ENGINE (WITH 5s OVERCOMING ISO 3-2-1 PREP)
+       ===================================================================== */
+    let timerInterval = null;
+    let timerTotal = 90;
+    let timerRemaining = 90;
+    let timerRunning = false;
+    let isoPrep = 0;
+
+    function playTone(freq = 880, dur = 0.12, type = 'sine') {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        const ctx = new AC();
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = type;
         osc.frequency.value = freq;
         gain.gain.setValueAtTime(0.18, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start();
-        osc.stop(ctx.currentTime + duration);
+        osc.stop(ctx.currentTime + dur);
       } catch (e) {}
     }
 
-    function formatTime(sec) {
+    function fmtTime(sec) {
       const m = Math.floor(sec / 60);
       const s = sec % 60;
       return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
@@ -1173,71 +1325,72 @@
 
     function updateTimerUI() {
       const disp = document.getElementById('timerDisplay');
+      const pill = document.getElementById('timerPillText');
       const status = document.getElementById('timerStatus');
       const btn = document.getElementById('timerPlayBtn');
-      if (isoPrepPhase > 0) {
-        disp.textContent = `GET READY: ${isoPrepPhase}`;
-        disp.className = 'text-xl font-black tracking-tight text-amber-400 tabular-nums';
+
+      if (isoPrep > 0) {
+        disp.textContent = `READY: ${isoPrep}`;
+        disp.style.color = 'var(--accent)';
+        pill.textContent = `ISO ${isoPrep}`;
         status.textContent = 'Brace!';
       } else {
-        disp.textContent = formatTime(timerRemaining);
-        disp.className = 'text-2xl font-black tracking-tight text-white tabular-nums';
+        disp.textContent = fmtTime(timerRemaining);
+        disp.style.color = '#FFFFFF';
+        pill.textContent = fmtTime(timerRemaining);
         status.textContent = timerRunning ? 'Running' : (timerRemaining === 0 ? 'Done!' : 'Paused');
       }
       btn.textContent = timerRunning ? 'Pause' : 'Start';
     }
 
-    window.toggleTimerDrawer = function() {
+    function toggleTimerDrawer() {
       document.getElementById('timerDrawer').classList.toggle('hidden');
-    };
+    }
 
-    window.startPresetTimer = function(seconds, label) {
+    function startPresetTimer(sec, label) {
       clearInterval(timerInterval);
-      isoPrepPhase = 0;
-      timerTotal = seconds;
-      timerRemaining = seconds;
+      isoPrep = 0;
+      timerTotal = sec;
+      timerRemaining = sec;
       timerRunning = true;
       document.getElementById('timerLabel').textContent = label;
       document.getElementById('timerDrawer').classList.remove('hidden');
-      playBeep(660, 0.08);
+      playTone(660, 0.08);
       updateTimerUI();
-      runTimerLoop();
-    };
+      runTimer();
+    }
 
-    window.startOvercomingIso = function() {
+    function startOvercomingIso() {
       clearInterval(timerInterval);
-      isoPrepPhase = 3;
+      isoPrep = 3;
       timerTotal = 5;
       timerRemaining = 5;
       timerRunning = true;
       document.getElementById('timerLabel').textContent = '⚡ 5s Overcoming Isometric';
       document.getElementById('timerDrawer').classList.remove('hidden');
-      playBeep(520, 0.1);
+      playTone(520, 0.1);
       updateTimerUI();
-      runTimerLoop();
-    };
+      runTimer();
+    }
 
-    function runTimerLoop() {
+    function runTimer() {
       clearInterval(timerInterval);
       timerInterval = setInterval(() => {
         if (!timerRunning) return;
-        if (isoPrepPhase > 0) {
-          isoPrepPhase--;
-          if (isoPrepPhase === 0) {
-            playBeep(1046, 0.28, 'triangle'); // GO! high tone
-          } else {
-            playBeep(520, 0.1);
-          }
+        if (isoPrep > 0) {
+          isoPrep--;
+          if (isoPrep === 0) playTone(1046, 0.28, 'triangle');
+          else playTone(520, 0.1);
           updateTimerUI();
           return;
         }
         if (timerRemaining > 0) {
           timerRemaining--;
-          if (timerRemaining <= 3 && timerRemaining > 0) playBeep(660, 0.08);
+          if (timerRemaining <= 3 && timerRemaining > 0) playTone(660, 0.08);
           if (timerRemaining === 0) {
             timerRunning = false;
             clearInterval(timerInterval);
-            playBeep(1174, 0.35, 'triangle');
+            playTone(1174, 0.35, 'triangle');
             showToast('Timer Complete!');
           }
           updateTimerUI();
@@ -1245,535 +1398,394 @@
       }, 1000);
     }
 
-    window.toggleTimerPlay = function() {
+    function toggleTimerPlay() {
       if (timerRemaining === 0) timerRemaining = timerTotal;
       timerRunning = !timerRunning;
-      if (timerRunning) runTimerLoop();
+      if (timerRunning) runTimer();
       else clearInterval(timerInterval);
       updateTimerUI();
-    };
+    }
 
-    window.resetTimer = function() {
+    function resetTimer() {
       clearInterval(timerInterval);
-      isoPrepPhase = 0;
+      isoPrep = 0;
       timerRunning = false;
       timerRemaining = timerTotal;
       updateTimerUI();
-    };
-
-    // =========================================================================
-    // 5. CUSTOM MINIMALIST SVG FORCE-VECTOR DIAGRAMS
-    // =========================================================================
-    function getDiagramSVG(type, accentColor) {
-      const stroke = accentColor === 'emerald' ? '#10B981' : (accentColor === 'cyan' ? '#06B6D4' : '#F59E0B');
-      const commonStart = `<svg viewBox="0 0 260 130" class="w-full h-32 rounded-2xl bg-black/45 border border-white/10" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs><marker id="arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="${stroke}"/></marker></defs>
-        <line x1="16" y1="112" x2="244" y2="112" stroke="rgba(255,255,255,0.18)" stroke-width="2" stroke-linecap="round"/>`;
-
-      let body = '';
-      if (type === 'sled_drive' || type === 'shot_burst') {
-        body = `
-          <circle cx="135" cy="46" r="9" stroke="#F8FAFC" stroke-width="2.5"/>
-          <path d="M128 54 L96 78 L66 110 M96 78 L118 96 L108 110 M122 60 L158 62" stroke="#F8FAFC" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-          <rect x="160" y="54" width="46" height="58" rx="4" stroke="rgba(255,255,255,0.35)" stroke-width="2"/>
-          <line x1="78" y1="100" x2="152" y2="72" stroke="${stroke}" stroke-width="2.5" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
-          <text x="24" y="26" fill="${stroke}" font-size="10" font-weight="700">45° SHIN &amp; HORIZONTAL DRIVE</text>`;
-      } else if (type === 'atg_split' || type === 'slant_squat') {
-        body = `
-          <circle cx="122" cy="30" r="9" stroke="#F8FAFC" stroke-width="2.5"/>
-          <path d="M122 40 L122 76 L156 84 L144 110 M122 76 L72 110" stroke="#F8FAFC" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-          <line x1="144" y1="74" x2="168" y2="74" stroke="${stroke}" stroke-width="2.5" marker-end="url(#arrow)"/>
-          <text x="22" y="24" fill="${stroke}" font-size="10" font-weight="700">KNEE PAST TOES • FULL ROM</text>
-          <text x="166" y="104" fill="rgba(255,255,255,0.6)" font-size="9">Hamstring covers calf</text>`;
-      } else if (type === 'fp_press' || type === 'fp_row' || type === 'landmine' || type === 'scoop_toss') {
-        body = `
-          <circle cx="125" cy="30" r="9" stroke="#F8FAFC" stroke-width="2.5"/>
-          <path d="M125 40 L125 76 L146 110 M125 76 L100 110 M125 52 L166 48 M125 52 L92 60" stroke="#F8FAFC" stroke-width="3" stroke-linecap="round"/>
-          <path d="M98 106 Q128 74 168 48" stroke="${stroke}" stroke-width="2.5" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
-          <text x="20" y="24" fill="${stroke}" font-size="10" font-weight="700">CONTRALATERAL SLING TORQUE</text>`;
-      } else if (type === 'nordic' || type === 'copenhagen') {
-        body = `
-          <circle cx="176" cy="54" r="9" stroke="#F8FAFC" stroke-width="2.5"/>
-          <path d="M168 58 L112 88 L76 110" stroke="#F8FAFC" stroke-width="3.2" stroke-linecap="round"/>
-          <line x1="168" y1="74" x2="168" y2="102" stroke="${stroke}" stroke-width="2.5" marker-end="url(#arrow)"/>
-          <text x="20" y="24" fill="${stroke}" font-size="10" font-weight="700">LONG-LEVER ECCENTRIC / ISO</text>`;
-      } else {
-        body = `
-          <circle cx="130" cy="32" r="9" stroke="#F8FAFC" stroke-width="2.5"/>
-          <path d="M130 42 L130 78 L114 110 M130 78 L146 110 M106 54 L154 54" stroke="#F8FAFC" stroke-width="3" stroke-linecap="round"/>
-          <line x1="176" y1="98" x2="176" y2="44" stroke="${stroke}" stroke-width="2.5" marker-end="url(#arrow)"/>
-          <text x="20" y="24" fill="${stroke}" font-size="10" font-weight="700">MAXIMAL VERTICAL / BRACED DRIVE</text>`;
-      }
-      return commonStart + body + `</svg>`;
     }
 
-    // =========================================================================
-    // 6. RENDERING: TRAIN TAB
-    // =========================================================================
-    function getAdaptedSets(ex) {
+    /* =====================================================================
+       5. RENDERING: TRAIN TAB
+       ===================================================================== */
+    function getSetCount(ex) {
       let sets = state.seasonMode === 'in' ? ex.inSeasonSets : ex.baseSets;
-      if (state.week === 4) {
-        sets = Math.max(2, Math.round(sets * 0.6));
-      }
+      if (state.week === 4) sets = Math.max(2, Math.round(sets * 0.6));
       return sets;
     }
 
+    function getCategoryBadgeClass(cat) {
+      if (cat.includes('ATG')) return 'badge-cyan';
+      if (cat.includes('Functional')) return 'badge-emerald';
+      if (cat.includes('Speed')) return 'badge-orange';
+      return 'badge-yellow';
+    }
+
     function renderTrainTab() {
-      // Update selectors
+      // Auto-timer indicator
+      document.getElementById('autoTimerDot').style.background = state.autoTimer ? 'var(--emerald)' : 'var(--text-dim)';
+
+      // Week & Season
       document.getElementById('weekSelect').value = state.week;
-      const seasonBtn = document.getElementById('seasonToggleBtn');
+      const sBtn = document.getElementById('seasonBtn');
       if (state.seasonMode === 'off') {
-        seasonBtn.textContent = 'Off-Season Full';
-        seasonBtn.className = 'px-3 py-2 rounded-xl text-xs font-bold border bg-amber-500/20 text-amber-300 border-amber-500/40 transition active:scale-95 whitespace-nowrap';
+        sBtn.textContent = 'Off-Season Full';
+        sBtn.className = 'pill-btn btn-primary';
+        sBtn.style.borderRadius = '10px';
       } else {
-        seasonBtn.textContent = 'In-Season 2–3 Sets';
-        seasonBtn.className = 'px-3 py-2 rounded-xl text-xs font-bold border bg-cyan-500/20 text-cyan-300 border-cyan-500/40 transition active:scale-95 whitespace-nowrap';
+        sBtn.textContent = 'In-Season (2–3)';
+        sBtn.className = 'pill-btn btn-cyan';
+        sBtn.style.borderRadius = '10px';
       }
 
       // Wave Banner
       const banner = document.getElementById('waveBanner');
+      const inSeasonNote = state.seasonMode === 'in' ? ' <strong>In-Season Active:</strong> Primary lifts trimmed to 2–3 crisp sets to protect live mat recovery.' : '';
       if (state.week === 1) {
-        banner.className = 'rounded-xl px-3 py-2 text-[11px] leading-relaxed border bg-white/5 border-white/10 text-slate-300';
-        banner.innerHTML = `<strong class="text-white">Week 1 Calibration:</strong> 80–82% (2 RIR). Record crisp bar speeds, sled loads, and KOT depths.`;
+        banner.style.background = 'rgba(255,255,255,0.04)';
+        banner.style.borderColor = 'var(--border)';
+        banner.innerHTML = `<strong>Week 1 Calibration:</strong> 80–82% (2 RIR). Establish crisp bar speeds, sled loads, and KOT depths.${inSeasonNote}`;
       } else if (state.week === 2) {
-        banner.className = 'rounded-xl px-3 py-2 text-[11px] leading-relaxed border bg-cyan-500/10 border-cyan-500/25 text-cyan-100';
-        banner.innerHTML = `<strong class="text-cyan-300">Week 2 Build:</strong> 83–85% (1–2 RIR). Add 2.5–5% load if bar speed stayed &gt;0.45 m/s.`;
+        banner.style.background = 'var(--cyan-soft)';
+        banner.style.borderColor = 'var(--cyan-border)';
+        banner.innerHTML = `<strong style="color:var(--cyan);">Week 2 Build:</strong> 83–85% (1–2 RIR). Progress 2.5–5% if bar speed stayed &gt;0.45 m/s.${inSeasonNote}`;
       } else if (state.week === 3) {
-        banner.className = 'rounded-xl px-3 py-2 text-[11px] leading-relaxed border bg-amber-500/15 border-amber-500/35 text-amber-100';
-        banner.innerHTML = `<strong class="text-amber-300">⚡ Week 3 Peak Intensification:</strong> 85–87% (1 RIR). Perform a <strong>5s Overcoming Isometric</strong> before Day 1 &amp; Day 2 contrast pairings.`;
+        banner.style.background = 'var(--accent-soft)';
+        banner.style.borderColor = 'var(--accent-border)';
+        banner.innerHTML = `<strong style="color:var(--accent);">⚡ Week 3 Peak Intensification:</strong> 85–87% (1 RIR). Add a <strong>5s Overcoming Iso</strong> before Day 1 &amp; Day 2 contrast pairings.${inSeasonNote}`;
       } else {
-        banner.className = 'rounded-xl px-3 py-2 text-[11px] leading-relaxed border bg-emerald-500/15 border-emerald-500/35 text-emerald-100';
-        banner.innerHTML = `<strong class="text-emerald-300">Week 4 Realization &amp; Deload:</strong> Volume trimmed ~40% (75–80% fast). Log your Week 4 re-tests in the <strong>Benchmarks</strong> tab!`;
+        banner.style.background = 'var(--emerald-soft)';
+        banner.style.borderColor = 'var(--emerald-border)';
+        banner.innerHTML = `<strong style="color:var(--emerald);">Week 4 Realization &amp; Deload:</strong> Volume trimmed ~40% (75–80% fast). Re-test your Benchmarks this week!${inSeasonNote}`;
       }
 
       // Day Buttons
       [1, 2, 3].forEach(d => {
-        const b = document.getElementById(`dayBtn-${d}`);
-        if (d === state.day) {
-          b.className = 'py-2 px-1 rounded-xl text-xs font-bold transition bg-white/15 text-white shadow-sm border border-white/15';
-        } else {
-          b.className = 'py-2 px-1 rounded-xl text-xs font-semibold transition text-slate-400 hover:text-slate-200';
-        }
+        document.getElementById(`dayBtn-${d}`).classList.toggle('active', d === state.day);
       });
 
-      // Warmup state
-      const wKey = `w${state.week}_d${state.day}`;
-      const wu = state.warmups[wKey] || {};
+      // Warm-Up fields
+      const wuKey = `w${state.week}_d${state.day}`;
+      const wu = state.warmups[wuKey] || {};
       document.getElementById('wu-sled').checked = !!wu.sled;
-      document.getElementById('wu-lateral').checked = !!wu.lateral;
       document.getElementById('wu-pogos').checked = !!wu.pogos;
-      document.getElementById('wu-thoracic').checked = !!wu.thoracic;
       document.getElementById('wu-sled-load').value = wu.sledLoad || '';
 
-      // Exercises
-      const dayPlan = PROGRAM[state.day];
-      const container = document.getElementById('workoutExercises');
+      // Group Exercises by Block 1, 2, 3
+      const dayLabel = `Day ${state.day}`;
+      const dayExercises = EXERCISES.filter(e => e.day === dayLabel);
+      const container = document.getElementById('workoutBlocks');
       container.innerHTML = '';
 
-      dayPlan.exercises.forEach(ex => {
-        const meta = EXERCISES[ex.id];
-        const setCount = getAdaptedSets(ex);
-        const logKey = `w${state.week}_d${state.day}_${ex.id}`;
-        if (!state.logs[logKey]) state.logs[logKey] = [];
-        while (state.logs[logKey].length < setCount) {
-          state.logs[logKey].push({ load: '', reps: '', vbt: '', kotNote: '', done: false });
-        }
+      [1, 2, 3].forEach(blockNum => {
+        const blockExs = dayExercises.filter(e => e.block === blockNum);
+        if (!blockExs.length) return;
+        const meta = BLOCK_META[state.day][blockNum];
 
-        const accentBadge = meta.color === 'emerald'
-          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-          : meta.color === 'cyan'
-          ? 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'
-          : 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+        const header = document.createElement('div');
+        header.className = 'block-header';
+        header.innerHTML = `<span class="block-title">${meta.title}</span><span class="block-sub">${meta.sub}</span>`;
+        container.appendChild(header);
 
-        const isoBanner = (state.week === 3 && ex.hasIsoWeek3)
-          ? `<div class="mt-2 px-2.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-between gap-2">
-               <span class="text-[11px] font-bold text-amber-200">⚡ ${ex.isoNote}</span>
-               <button onclick="startOvercomingIso()" class="px-2 py-1 rounded-lg bg-amber-500 text-slate-950 text-[10px] font-black shrink-0">5s Iso</button>
-             </div>`
-          : '';
+        blockExs.forEach(ex => {
+          const setCount = getSetCount(ex);
+          const logKey = `w${state.week}_d${state.day}_${ex.id}`;
+          if (!state.logs[logKey]) state.logs[logKey] = [];
+          while (state.logs[logKey].length < setCount) {
+            state.logs[logKey].push({ load: '', reps: '', vbt: '', note: '', done: false });
+          }
 
-        let rowsHTML = '';
-        for (let i = 0; i < setCount; i++) {
-          const row = state.logs[logKey][i];
-          const doneClass = row.done ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-black/30 border-white/5';
-          rowsHTML += `
-            <div class="grid grid-cols-12 gap-1.5 items-center p-1.5 rounded-xl border ${doneClass} transition">
-              <div class="col-span-1 text-center text-[11px] font-bold text-slate-400">${i + 1}</div>
-              <div class="col-span-3">
-                <input type="text" value="${row.load || ''}" oninput="updateSetField('${logKey}', ${i}, 'load', this.value)" placeholder="Load" class="glass-input text-center" />
+          const vidBoxId = `vid_${ex.id}`;
+          const isoHTML = (state.week === 3 && ex.hasIsoWeek3)
+            ? `<div class="row-between" style="margin-top:8px;padding:7px 10px;border-radius:10px;background:var(--accent-soft);border:1px solid var(--accent-border);">
+                 <span style="font-size:11px;font-weight:700;color:#FF9466;">⚡ Week 3: 5s Overcoming Iso pre-contrast</span>
+                 <button class="pill-btn btn-primary" style="padding:4px 9px;font-size:10px;" onclick="startOvercomingIso()">5s Iso</button>
+               </div>`
+            : '';
+
+          let rowsHTML = '';
+          for (let i = 0; i < setCount; i++) {
+            const row = state.logs[logKey][i];
+            rowsHTML += `
+              <div class="set-row ${row.done ? 'done' : ''}">
+                <div class="set-num">${i + 1}</div>
+                <input type="text" class="input input-sm" value="${escapeHTML(row.load)}" placeholder="Load" oninput="updateSet('${logKey}', ${i}, 'load', this.value)" />
+                <input type="text" class="input input-sm" value="${escapeHTML(row.reps)}" placeholder="${ex.metric}" oninput="updateSet('${logKey}', ${i}, 'reps', this.value)" />
+                <input type="text" class="input input-sm" value="${escapeHTML(row.vbt)}" placeholder="m/s / RIR" oninput="updateSet('${logKey}', ${i}, 'vbt', this.value)" />
+                <button class="check-btn ${row.done ? 'checked' : ''}" onclick="toggleSetDone('${logKey}', ${i}, ${ex.restSec}, '${escapeHTML(ex.name)}')" aria-label="Complete set">✓</button>
+                ${ex.kotNote ? `<div class="kot-note-wrap"><input type="text" class="input input-sm" style="text-align:left;color:var(--cyan);" value="${escapeHTML(row.note)}" placeholder="KOT Note: ${ex.kotNote}" oninput="updateSet('${logKey}', ${i}, 'note', this.value)" /></div>` : ''}
               </div>
-              <div class="col-span-3">
-                <input type="text" value="${row.reps || ''}" oninput="updateSetField('${logKey}', ${i}, 'reps', this.value)" placeholder="${ex.metricType === 'dist' ? 'Yd' : ex.metricType === 'time' ? 'Sec' : 'Reps'}" class="glass-input text-center" />
+            `;
+          }
+
+          const card = document.createElement('div');
+          card.className = 'card stack-sm';
+          card.innerHTML = `
+            <div class="row-between" style="align-items:flex-start;">
+              <div style="flex:1;">
+                <div class="row" style="flex-wrap:wrap;gap:6px;">
+                  <span style="font-size:12px;font-weight:900;color:var(--accent);">${ex.code}</span>
+                  <span style="font-size:14px;font-weight:800;">${escapeHTML(ex.name)}</span>
+                  <span class="badge ${getCategoryBadgeClass(ex.category)}">${ex.category}</span>
+                </div>
+                <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">${setCount} sets • ${escapeHTML(ex.prescription)}</div>
               </div>
-              <div class="col-span-3">
-                <input type="text" value="${row.vbt || ''}" oninput="updateSetField('${logKey}', ${i}, 'vbt', this.value)" placeholder="m/s / RIR" class="glass-input text-center" />
-              </div>
-              <div class="col-span-2 flex justify-center">
-                <input type="checkbox" ${row.done ? 'checked' : ''} onchange="toggleSetDone('${logKey}', ${i}, this.checked, ${ex.restSec}, '${meta.name}')" class="w-5 h-5 accent-emerald-500 rounded cursor-pointer" />
-              </div>
-              ${ex.hasKotNote ? `
-                <div class="col-span-12 px-1 pt-1">
-                  <input type="text" value="${row.kotNote || ''}" oninput="updateSetField('${logKey}', ${i}, 'kotNote', this.value)" placeholder="KOT Note: ${ex.kotPlaceholder}" class="glass-input text-[11px] !py-1 text-emerald-300" />
-                </div>` : ''}
+              <button class="pill-btn btn-cyan" style="padding:6px 10px;font-size:11px;flex-shrink:0;" onclick="toggleInlineVideo('${vidBoxId}', '${ex.videoId}', '${escapeHTML(ex.channel).replace(/'/g, "\\'")}', '${escapeHTML(ex.cues).replace(/'/g, "\\'")}')">▶ Watch Video</button>
             </div>
+            ${isoHTML}
+            <div id="${vidBoxId}" class="hidden"></div>
+            <div class="set-header">
+              <div>#</div><div>Load</div><div>${ex.metric}</div><div>m/s / RIR</div><div>Done</div>
+            </div>
+            <div class="stack-sm" style="gap:6px;">${rowsHTML}</div>
           `;
-        }
-
-        const card = document.createElement('div');
-        card.className = 'glass-card p-3.5 space-y-2.5';
-        card.innerHTML = `
-          <div class="flex items-start justify-between gap-2">
-            <button onclick="openTechniqueSheet('${ex.id}')" class="text-left group flex-1">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-xs font-black text-amber-400">${ex.code}</span>
-                <h3 class="text-sm font-bold text-white group-hover:text-amber-300 transition">${meta.name}</h3>
-                <span class="px-2 py-0.5 rounded-full text-[9px] font-bold border ${accentBadge}">${meta.badge}</span>
-              </div>
-              <p class="text-[11px] text-slate-400 mt-0.5">${setCount} sets × ${ex.target} • Rest ${formatTime(ex.restSec)}</p>
-            </button>
-            <button onclick="openTechniqueSheet('${ex.id}')" class="w-8 h-8 rounded-full glass-pill flex items-center justify-center text-slate-300 shrink-0 active:scale-95" aria-label="Exercise Info">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-            </button>
-          </div>
-          ${isoBanner}
-          <div class="grid grid-cols-12 gap-1.5 px-1.5 text-[9px] uppercase tracking-wider font-bold text-slate-500">
-            <div class="col-span-1 text-center">#</div>
-            <div class="col-span-3 text-center">Load</div>
-            <div class="col-span-3 text-center">${ex.metricType === 'dist' ? 'Dist' : ex.metricType === 'time' ? 'Time' : 'Reps'}</div>
-            <div class="col-span-3 text-center">m/s / RIR</div>
-            <div class="col-span-2 text-center">Done</div>
-          </div>
-          <div class="space-y-1.5">${rowsHTML}</div>
-        `;
-        container.appendChild(card);
+          container.appendChild(card);
+        });
       });
 
-      // Readiness & Tendon Traffic Light
+      // Readiness Card
       const rKey = `w${state.week}_d${state.day}`;
-      const rData = state.readiness[rKey] || { cns: 8, tendon: 2 };
-      document.getElementById('tendonSubtitle').textContent = `Day ${state.day} Focus: ${dayPlan.tendonFocus} & CNS`;
-      document.getElementById('tendonLabel').textContent = `${dayPlan.tendonFocus} Soreness (0–10)`;
-      document.getElementById('cnsSlider').value = rData.cns;
-      document.getElementById('tendonSlider').value = rData.tendon;
-      renderTrafficLight(rData.cns, rData.tendon);
+      const r = state.readiness[rKey] || { cns: 8, tendon: 2 };
+      document.getElementById('tendonSubtitle').textContent = `Day ${state.day} Focus: ${TENDON_FOCUS[state.day]}`;
+      document.getElementById('tendonLabel').textContent = `${TENDON_FOCUS[state.day]} Soreness (0–10)`;
+      document.getElementById('cnsSlider').value = r.cns;
+      document.getElementById('tendonSlider').value = r.tendon;
+      renderTrafficLight(r.cns, r.tendon);
     }
 
     function renderTrafficLight(cns, tendon) {
       document.getElementById('cnsVal').textContent = `${cns} / 10`;
-      const tValEl = document.getElementById('tendonVal');
-      tValEl.textContent = `${tendon} / 10`;
-
+      const tVal = document.getElementById('tendonVal');
+      tVal.textContent = `${tendon} / 10`;
       const badge = document.getElementById('trafficBadge');
       const guide = document.getElementById('trafficGuidance');
 
       if (tendon <= 3) {
-        tValEl.className = 'font-bold text-emerald-400';
+        tVal.style.color = 'var(--emerald)';
+        badge.className = 'badge badge-emerald';
         badge.textContent = 'GREEN • PROGRESS';
-        badge.className = 'px-3 py-1 rounded-full text-[11px] font-bold border bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
-        guide.className = 'p-3 rounded-xl text-xs leading-relaxed border bg-emerald-500/10 border-emerald-500/25 text-emerald-100';
-        guide.innerHTML = '<strong>Green Light (0–3):</strong> Tendon tolerance is strong. Proceed with full range of motion and progress load or speed if CNS readiness is ≥7.';
+        guide.style.background = 'var(--emerald-soft)';
+        guide.style.borderColor = 'var(--emerald-border)';
+        guide.style.color = '#D1FAE5';
+        guide.innerHTML = '<strong>Green (0–3):</strong> Tendon tolerance is solid. Progress load or velocity cleanly today.';
       } else if (tendon === 4) {
-        tValEl.className = 'font-bold text-amber-400';
-        badge.textContent = 'YELLOW • HOLD';
-        badge.className = 'px-3 py-1 rounded-full text-[11px] font-bold border bg-amber-500/20 text-amber-300 border-amber-500/40';
-        guide.className = 'p-3 rounded-xl text-xs leading-relaxed border bg-amber-500/10 border-amber-500/25 text-amber-100';
-        guide.innerHTML = '<strong>Yellow Light (4):</strong> Mild tendon fatigue. Hold last week’s weights, emphasize slow 2–3s eccentrics, and double-check warm-up blood flow.';
+        tVal.style.color = 'var(--yellow)';
+        badge.className = 'badge badge-yellow';
+        badge.textContent = 'YELLOW • MONITOR';
+        guide.style.background = 'var(--yellow-soft)';
+        guide.style.borderColor = 'var(--yellow-border)';
+        guide.style.color = '#FEF3C7';
+        guide.innerHTML = '<strong>Yellow (4):</strong> Mild stiffness. Hold last week’s weights and emphasize controlled eccentrics.';
       } else {
-        tValEl.className = 'font-bold text-rose-400';
-        badge.textContent = 'RED • MODIFY';
-        badge.className = 'px-3 py-1 rounded-full text-[11px] font-bold border bg-rose-500/20 text-rose-300 border-rose-500/40';
-        guide.className = 'p-3 rounded-xl text-xs leading-relaxed border bg-rose-500/10 border-rose-500/25 text-rose-100';
-        guide.innerHTML = '<strong>Red Light (5+):</strong> Do not skip movement—modify it. Elevate front foot on ATG Split Squats, add band assistance on Nordics, or trim 1 working set.';
+        tVal.style.color = 'var(--red)';
+        badge.className = 'badge badge-red';
+        badge.textContent = 'RED • SCALE ROM';
+        guide.style.background = 'var(--red-soft)';
+        guide.style.borderColor = 'var(--red-border)';
+        guide.style.color = '#FFE4E6';
+        guide.innerHTML = '<strong>Red (5+):</strong> Do not skip movement—scale range (elevate front foot on ATG splits, add Nordic band) or cut 1 working set.';
       }
     }
 
-    // =========================================================================
-    // 7. RENDERING: TECHNIQUES TAB & SLIDE-UP SHEET
-    // =========================================================================
-    let activeTechCategory = 'All';
-    const TECH_CATEGORIES = [
-      { key: 'All', label: 'All (16)' },
-      { key: 'Speed', label: 'Speed & Wrestling' },
-      { key: 'Traditional', label: 'Traditional & Contrast' },
-      { key: 'ATG', label: 'Knees Over Toes (ATG)' },
-      { key: 'FP', label: 'Functional Patterns' }
-    ];
+    /* =====================================================================
+       6. RENDERING: TECHNIQUES TAB (ALL 21 INLINE VIDEO CARDS)
+       ===================================================================== */
+    const TECH_FILTERS = ['All 21', 'Warm-Up', 'Day 1', 'Day 2', 'Day 3', 'ATG / KOT', 'Functional Patterns', 'Wrestling Speed', 'Traditional Strength'];
 
-    window.renderTechniques = function() {
-      const pillsEl = document.getElementById('techCategoryPills');
-      pillsEl.innerHTML = TECH_CATEGORIES.map(c => {
-        const active = activeTechCategory === c.key;
-        const cls = active
-          ? 'bg-amber-500 text-slate-950 font-bold'
-          : 'glass-pill text-slate-300 font-medium';
-        return `<button onclick="setTechCategory('${c.key}')" class="px-3 py-1.5 rounded-full text-xs whitespace-nowrap transition ${cls}">${c.label}</button>`;
+    function renderTechniques() {
+      const pills = document.getElementById('techPills');
+      pills.innerHTML = TECH_FILTERS.map(f => {
+        const active = activeTechFilter === f;
+        return `<button class="pill-btn ${active ? 'btn-primary' : ''}" style="font-size:11px;padding:6px 11px;white-space:nowrap;" onclick="setTechFilter('${f}')">${f}</button>`;
       }).join('');
 
       const q = (document.getElementById('techSearch').value || '').toLowerCase();
-      const listEl = document.getElementById('techniquesList');
-      const items = Object.values(EXERCISES).filter(ex => {
-        const matchCat = activeTechCategory === 'All' || ex.category === activeTechCategory;
-        const matchQ = !q || ex.name.toLowerCase().includes(q) || ex.transfer.toLowerCase().includes(q) || ex.badge.toLowerCase().includes(q);
-        return matchCat && matchQ;
+      const filtered = EXERCISES.filter(ex => {
+        const matchFilter =
+          activeTechFilter === 'All 21' ||
+          ex.day === activeTechFilter ||
+          ex.category === activeTechFilter;
+        const matchSearch =
+          !q ||
+          ex.name.toLowerCase().includes(q) ||
+          ex.cues.toLowerCase().includes(q) ||
+          ex.transfer.toLowerCase().includes(q) ||
+          ex.channel.toLowerCase().includes(q);
+        return matchFilter && matchSearch;
       });
 
-      listEl.innerHTML = items.map(ex => {
-        const badgeCls = ex.color === 'emerald'
-          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-          : ex.color === 'cyan'
-          ? 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'
-          : 'bg-amber-500/15 text-amber-300 border-amber-500/30';
-        return `
-          <button onclick="openTechniqueSheet('${ex.id}')" class="w-full text-left glass-card p-3.5 flex items-center justify-between gap-3 active:scale-[0.99] transition">
-            <div class="space-y-1">
-              <div class="flex items-center gap-2">
-                <h3 class="text-sm font-bold text-white">${ex.name}</h3>
+      const list = document.getElementById('techList');
+      list.innerHTML = filtered.map(ex => `
+        <div class="card stack-sm">
+          <div class="row-between" style="align-items:flex-start;">
+            <div>
+              <div style="font-size:15px;font-weight:800;">${escapeHTML(ex.name)}</div>
+              <div class="row" style="margin-top:4px;flex-wrap:wrap;">
+                <span class="badge badge-orange">${ex.day}</span>
+                <span class="badge ${getCategoryBadgeClass(ex.category)}">${ex.category}</span>
               </div>
-              <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeCls}">${ex.badge}</span>
-              <p class="text-xs text-slate-400 line-clamp-2 pt-0.5">${ex.transfer}</p>
             </div>
-            <svg class="w-4 h-4 text-slate-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18l6-6-6-6"/></svg>
-          </button>
-        `;
-      }).join('');
-    };
+          </div>
 
-    window.setTechCategory = function(cat) {
-      activeTechCategory = cat;
+          ${buildYouTubeCardHTML(ex.videoId, ex.channel)}
+
+          <div style="font-size:12px;color:#CBD5E1;line-height:1.5;">
+            <div style="margin-bottom:5px;"><strong style="color:var(--accent);">Prescription:</strong> ${escapeHTML(ex.prescription)}</div>
+            <div style="margin-bottom:5px;"><strong style="color:var(--cyan);">Execution Cues:</strong> ${escapeHTML(ex.cues)}</div>
+            <div style="margin-bottom:5px;"><strong style="color:var(--emerald);">Wrestling Transfer:</strong> ${escapeHTML(ex.transfer)}</div>
+            <div style="margin-bottom:5px;"><strong style="color:#FB7185;">Common Faults:</strong> ${escapeHTML(ex.faults)}</div>
+            <div><strong style="color:#FBBF24;">Scaling / Progression:</strong> ${escapeHTML(ex.scaling)}</div>
+          </div>
+        </div>
+      `).join('') || `<div class="card" style="text-align:center;color:var(--text-muted);font-size:13px;">No exercises match your search.</div>`;
+    }
+
+    function setTechFilter(f) {
+      activeTechFilter = f;
       renderTechniques();
-    };
+    }
 
-    window.openTechniqueSheet = function(exId) {
-      const ex = EXERCISES[exId];
-      if (!ex) return;
-      const badgeCls = ex.color === 'emerald'
-        ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-        : ex.color === 'cyan'
-        ? 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'
-        : 'bg-amber-500/15 text-amber-300 border-amber-500/30';
-
-      document.getElementById('sheetContent').innerHTML = `
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${badgeCls} mb-1.5">${ex.badge}</span>
-            <h2 class="text-lg font-extrabold text-white leading-tight">${ex.name}</h2>
-          </div>
-          <button onclick="closeSheet()" class="w-8 h-8 rounded-full glass-pill text-slate-300 flex items-center justify-center shrink-0">✕</button>
-        </div>
-
-        ${getDiagramSVG(ex.svgType, ex.color)}
-
-        <div class="space-y-2">
-          <h4 class="text-xs uppercase tracking-wider font-bold text-amber-400">Setup &amp; Execution Cues</h4>
-          <ul class="space-y-1.5 text-xs text-slate-200 leading-relaxed">
-            ${ex.cues.map(c => `<li class="flex gap-2"><span class="text-amber-400 font-bold">•</span><span>${c}</span></li>`).join('')}
-          </ul>
-        </div>
-
-        <div class="p-3 rounded-2xl bg-cyan-500/10 border border-cyan-500/25 space-y-1">
-          <h4 class="text-[11px] uppercase tracking-wider font-bold text-cyan-300">Wrestling Transfer</h4>
-          <p class="text-xs text-slate-200 leading-relaxed">${ex.transfer}</p>
-        </div>
-
-        <div class="p-3 rounded-2xl bg-rose-500/10 border border-rose-500/25 space-y-1">
-          <h4 class="text-[11px] uppercase tracking-wider font-bold text-rose-300">Common Faults &amp; Instant Fix</h4>
-          <p class="text-xs text-slate-200 leading-relaxed">${ex.faults}</p>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <div class="p-3 rounded-2xl bg-black/40 border border-white/10 space-y-1">
-            <h4 class="text-[10px] uppercase tracking-wider font-bold text-emerald-400">Regression (Tender)</h4>
-            <p class="text-[11px] text-slate-300 leading-relaxed">${ex.scaling.regression}</p>
-          </div>
-          <div class="p-3 rounded-2xl bg-black/40 border border-white/10 space-y-1">
-            <h4 class="text-[10px] uppercase tracking-wider font-bold text-amber-400">Progression / VBT</h4>
-            <p class="text-[11px] text-slate-300 leading-relaxed">${ex.scaling.progression}</p>
-          </div>
-        </div>
-      `;
-
-      document.getElementById('sheetBackdrop').classList.add('open');
-      document.getElementById('techSheet').classList.add('open');
-    };
-
-    window.closeSheet = function() {
-      document.getElementById('sheetBackdrop').classList.remove('open');
-      document.getElementById('techSheet').classList.remove('open');
-    };
-
-    // =========================================================================
-    // 8. RENDERING: BENCHMARKS TAB
-    // =========================================================================
-    function renderBenchmarksTab() {
-      const container = document.getElementById('benchmarksTable');
-      container.innerHTML = BENCHMARK_DEFS.map(b => {
+    /* =====================================================================
+       7. RENDERING: BENCHMARKS TAB
+       ===================================================================== */
+    function renderBenchmarks() {
+      const list = document.getElementById('benchmarksList');
+      list.innerHTML = BENCHMARKS.map(b => {
         const vals = state.benchmarks[b.id] || { w1: '', w4: '' };
-        let deltaHTML = '<span class="text-slate-500 text-[11px]">—</span>';
+        let deltaHTML = `<span style="color:var(--text-dim);font-size:11px;">—</span>`;
         const n1 = parseFloat(vals.w1);
         const n4 = parseFloat(vals.w4);
         if (!isNaN(n1) && !isNaN(n4) && n1 !== 0) {
           const diff = n4 - n1;
           const pct = ((diff / n1) * 100).toFixed(1);
-          const improved = b.lowerIsBetter ? diff < 0 : diff > 0;
-          const color = improved ? 'text-emerald-400' : (diff === 0 ? 'text-slate-400' : 'text-rose-400');
+          const good = b.lowerIsBetter ? diff < 0 : diff > 0;
+          const color = good ? 'var(--emerald)' : (diff === 0 ? 'var(--text-muted)' : 'var(--red)');
           const sign = diff > 0 ? '+' : '';
-          deltaHTML = `<span class="${color} text-[11px] font-bold">${sign}${diff.toFixed(1)} (${sign}${pct}%)</span>`;
+          deltaHTML = `<span style="color:${color};font-size:11.5px;font-weight:800;">${sign}${diff.toFixed(1)} (${sign}${pct}%)</span>`;
         }
         return `
-          <div class="p-2.5 rounded-2xl bg-black/35 border border-white/10 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-white">${b.label} <span class="text-slate-500 font-normal">(${b.unit})</span></span>
+          <div style="padding:10px;border-radius:14px;background:rgba(0,0,0,0.32);border:1px solid var(--border);">
+            <div class="row-between" style="margin-bottom:6px;">
+              <span style="font-size:12.5px;font-weight:700;">${b.label} <span style="color:var(--text-dim);font-weight:500;">(${b.unit})</span></span>
               ${deltaHTML}
             </div>
-            <div class="grid grid-cols-2 gap-2">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
               <div>
-                <label class="text-[9px] uppercase text-slate-400 font-bold block mb-0.5">Week 1 Base</label>
-                <input type="number" step="any" value="${vals.w1}" oninput="updateBenchmark('${b.id}', 'w1', this.value)" placeholder="${b.placeholder}" class="glass-input text-xs" />
+                <label class="label-xs">Week 1 Base</label>
+                <input type="number" step="any" class="input input-sm" style="text-align:left;" value="${escapeHTML(vals.w1)}" placeholder="${b.ph}" oninput="updateBenchmark('${b.id}', 'w1', this.value)" />
               </div>
               <div>
-                <label class="text-[9px] uppercase text-amber-400 font-bold block mb-0.5">Week 4 Realization</label>
-                <input type="number" step="any" value="${vals.w4}" oninput="updateBenchmark('${b.id}', 'w4', this.value)" placeholder="${b.placeholder}" class="glass-input text-xs" />
+                <label class="label-xs" style="color:var(--accent);">Week 4 Re-Test</label>
+                <input type="number" step="any" class="input input-sm" style="text-align:left;" value="${escapeHTML(vals.w4)}" placeholder="${b.ph}" oninput="updateBenchmark('${b.id}', 'w4', this.value)" />
               </div>
             </div>
           </div>
         `;
       }).join('');
 
-      // Adherence Bars per Week
-      const adhEl = document.getElementById('adherenceBars');
-      let barsHTML = '';
-      for (let w = 1; w <= 4; w++) {
-        let total = 0, done = 0;
-        [1, 2, 3].forEach(d => {
-          PROGRAM[d].exercises.forEach(ex => {
-            const logKey = `w${w}_d${d}_${ex.id}`;
-            const sets = state.logs[logKey] || [];
-            const targetSets = w === 4 ? Math.max(2, Math.round(ex.baseSets * 0.6)) : ex.baseSets;
-            total += targetSets;
-            done += sets.filter(s => s.done).length;
-          });
-        });
-        const pct = total ? Math.min(100, Math.round((done / total) * 100)) : 0;
-        barsHTML += `
-          <div>
-            <div class="flex justify-between text-[11px] mb-1">
-              <span class="text-slate-300 font-semibold">Week ${w}</span>
-              <span class="text-amber-400 font-bold">${pct}%</span>
-            </div>
-            <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
-              <div class="h-full rounded-full bg-gradient-to-r from-amber-500 to-emerald-400 transition-all" style="width:${pct}%"></div>
-            </div>
-          </div>
-        `;
-      }
-      adhEl.innerHTML = barsHTML;
-
-      // Tendon Traffic Light History Grid
-      const gridEl = document.getElementById('tendonHistoryGrid');
-      let gridHTML = '';
+      // Tendon History Grid
+      const grid = document.getElementById('tendonHistoryGrid');
+      let cells = '';
       for (let w = 1; w <= 4; w++) {
         for (let d = 1; d <= 3; d++) {
           const r = state.readiness[`w${w}_d${d}`];
           if (r) {
-            const cls = r.tendon <= 3
-              ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
-              : r.tendon === 4
-              ? 'bg-amber-500/20 border-amber-500/40 text-amber-300'
-              : 'bg-rose-500/20 border-rose-500/40 text-rose-300';
-            gridHTML += `<div class="p-2 rounded-xl border text-center ${cls}"><div class="text-[9px] font-bold opacity-80">W${w}•D${d}</div><div class="text-xs font-black">${r.tendon}/10</div></div>`;
+            const cls = r.tendon <= 3 ? 'badge-emerald' : (r.tendon === 4 ? 'badge-yellow' : 'badge-red');
+            cells += `<div class="badge ${cls}" style="flex-direction:column;padding:7px 4px;border-radius:12px;">
+              <span style="font-size:9px;opacity:0.8;">W${w}•D${d}</span>
+              <span style="font-size:13px;font-weight:900;">${r.tendon}/10</span>
+            </div>`;
           }
         }
       }
-      gridEl.innerHTML = gridHTML || `<div class="col-span-4 text-xs text-slate-500 text-center py-2">Adjust sliders on the Train tab to log readiness history.</div>`;
+      grid.innerHTML = cells || `<div style="grid-column:1/-1;text-align:center;font-size:12px;color:var(--text-dim);padding:8px;">Move the soreness slider on the Train tab to log your tendon history.</div>`;
     }
 
-    // =========================================================================
-    // 9. INTERACTION HANDLERS
-    // =========================================================================
-    window.switchTab = function(tab) {
+    /* =====================================================================
+       8. INTERACTION HANDLERS & BACKUP TOOLS
+       ===================================================================== */
+    function switchTab(tab) {
       state.activeTab = tab;
-      ['train', 'techniques', 'benchmarks', 'ios'].forEach(t => {
+      ['train', 'techniques', 'benchmarks', 'setup'].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
-        const navBtn = document.getElementById(`nav-${t}`);
-        if (t === tab) {
-          navBtn.className = 'flex flex-col items-center justify-center py-1.5 rounded-2xl transition bg-white/12 text-amber-400';
-        } else {
-          navBtn.className = 'flex flex-col items-center justify-center py-1.5 rounded-2xl transition text-slate-400';
-        }
+        document.getElementById(`nav-${t}`).classList.toggle('active', t === tab);
       });
       if (tab === 'techniques') renderTechniques();
-      if (tab === 'benchmarks') renderBenchmarksTab();
+      if (tab === 'benchmarks') renderBenchmarks();
+      saveState();
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
+    }
 
-    window.setWeek = function(w) { state.week = w; renderTrainTab(); persistState(); };
-    window.setDay = function(d) { state.day = d; renderTrainTab(); persistState(); };
-    window.toggleSeasonMode = function() {
+    function setWeek(w) { state.week = w; renderTrainTab(); saveState(); }
+    function setDay(d) { state.day = d; renderTrainTab(); saveState(); }
+    function toggleSeasonMode() {
       state.seasonMode = state.seasonMode === 'off' ? 'in' : 'off';
       renderTrainTab();
-      persistState();
+      saveState();
       showToast(state.seasonMode === 'in' ? 'In-Season Mode (2–3 Sets)' : 'Off-Season Full Volume');
-    };
-
-    window.toggleWarmup = function() {
+    }
+    function toggleAutoTimer() {
+      state.autoTimer = !state.autoTimer;
+      renderTrainTab();
+      saveState();
+      showToast(state.autoTimer ? 'Auto-Rest Timer ON' : 'Auto-Rest Timer OFF');
+    }
+    function toggleWarmup() {
       state.warmupOpen = !state.warmupOpen;
       document.getElementById('warmupBody').classList.toggle('hidden', !state.warmupOpen);
       document.getElementById('warmupChevron').style.transform = state.warmupOpen ? 'rotate(180deg)' : 'rotate(0deg)';
-    };
-
-    window.toggleWarmupCheck = function(field, val) {
+    }
+    function setWarmupField(field, val) {
       const k = `w${state.week}_d${state.day}`;
       if (!state.warmups[k]) state.warmups[k] = {};
       state.warmups[k][field] = val;
-      persistState();
-    };
-
-    window.setWarmupSledLoad = function(val) {
-      const k = `w${state.week}_d${state.day}`;
-      if (!state.warmups[k]) state.warmups[k] = {};
-      state.warmups[k].sledLoad = val;
-      persistState();
-    };
-
-    window.updateSetField = function(logKey, idx, field, val) {
+      saveState();
+    }
+    function updateSet(logKey, idx, field, val) {
       if (!state.logs[logKey]) state.logs[logKey] = [];
       if (!state.logs[logKey][idx]) state.logs[logKey][idx] = {};
       state.logs[logKey][idx][field] = val;
-      persistState();
-    };
-
-    window.toggleSetDone = function(logKey, idx, checked, restSec, exName) {
+      saveState();
+    }
+    function toggleSetDone(logKey, idx, restSec, exName) {
       if (!state.logs[logKey]) state.logs[logKey] = [];
       if (!state.logs[logKey][idx]) state.logs[logKey][idx] = {};
-      state.logs[logKey][idx].done = checked;
+      const next = !state.logs[logKey][idx].done;
+      state.logs[logKey][idx].done = next;
       renderTrainTab();
-      persistState();
-      if (checked) {
+      saveState();
+      if (next && state.autoTimer) {
         startPresetTimer(restSec, `Rest • ${exName}`);
       }
-    };
-
-    window.updateReadiness = function() {
+    }
+    function updateReadiness() {
       const cns = Number(document.getElementById('cnsSlider').value);
       const tendon = Number(document.getElementById('tendonSlider').value);
-      const rKey = `w${state.week}_d${state.day}`;
-      state.readiness[rKey] = { cns, tendon };
+      state.readiness[`w${state.week}_d${state.day}`] = { cns, tendon };
       renderTrafficLight(cns, tendon);
-      persistState();
-    };
-
-    window.updateBenchmark = function(id, field, val) {
+      saveState();
+    }
+    function updateBenchmark(id, field, val) {
       if (!state.benchmarks[id]) state.benchmarks[id] = { w1: '', w4: '' };
       state.benchmarks[id][field] = val;
-      renderBenchmarksTab();
-      persistState();
-    };
+      renderBenchmarks();
+      saveState();
+    }
 
-    // JSON Export / Import
-    window.exportDataJSON = function() {
-      const jsonStr = JSON.stringify(state, null, 2);
+    // Export / Import / Reset
+    function exportJSON() {
+      const data = JSON.stringify(state, null, 2);
       try {
-        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const blob = new Blob([data], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -1782,59 +1794,60 @@
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        showToast('Backup JSON Downloaded');
+        showToast('Backup JSON Exported');
       } catch (e) {
         const ta = document.createElement('textarea');
-        ta.value = jsonStr;
+        ta.value = data;
         document.body.appendChild(ta);
         ta.select();
         document.execCommand('copy');
         document.body.removeChild(ta);
-        showToast('Backup JSON Copied to Clipboard');
+        showToast('Backup Copied to Clipboard');
       }
-    };
-
-    window.openImportModal = function() {
-      document.getElementById('importJsonInput').value = '';
-      document.getElementById('importModal').classList.add('open');
-    };
-
-    window.closeImportModal = function() {
-      document.getElementById('importModal').classList.remove('open');
-    };
-
-    window.confirmImportJSON = function() {
+    }
+    function openImportModal() {
+      document.getElementById('importInput').value = '';
+      document.getElementById('importModal').classList.remove('hidden');
+    }
+    function closeImportModal() { document.getElementById('importModal').classList.add('hidden'); }
+    function confirmImportJSON() {
       try {
-        const parsed = JSON.parse(document.getElementById('importJsonInput').value);
-        state = { ...state, ...parsed };
+        const parsed = JSON.parse(document.getElementById('importInput').value);
+        state = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...parsed };
+        saveState();
         closeImportModal();
-        renderAll();
-        persistState();
+        initUI();
         showToast('Backup Restored!');
-      } catch (err) {
-        showToast('Invalid JSON format');
+      } catch (e) {
+        showToast('Invalid JSON Format');
       }
-    };
+    }
+    function openResetModal() { document.getElementById('resetModal').classList.remove('hidden'); }
+    function closeResetModal() { document.getElementById('resetModal').classList.add('hidden'); }
+    function confirmResetData() {
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      closeResetModal();
+      initUI();
+      showToast('All Data Reset');
+    }
 
     function showToast(msg) {
       const t = document.getElementById('toast');
-      document.getElementById('toastText').textContent = msg;
+      t.textContent = msg;
       t.classList.add('show');
       setTimeout(() => t.classList.remove('show'), 2200);
     }
 
-    function renderAll() {
+    function initUI() {
       renderTrainTab();
       renderTechniques();
-      renderBenchmarksTab();
+      renderBenchmarks();
       switchTab(state.activeTab || 'train');
+      updateTimerUI();
     }
 
-    // Initialize on load
-    window.addEventListener('DOMContentLoaded', () => {
-      renderAll();
-      initFirebase();
-    });
+    window.addEventListener('DOMContentLoaded', initUI);
   </script>
 </body>
 </html>
